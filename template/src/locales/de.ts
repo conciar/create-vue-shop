@@ -69,7 +69,6 @@ export default {
     signOut: 'Abmelden',
     myOrders: 'Meine Bestellungen',
     mySubscriptions: 'Meine Abonnements',
-    manageAccount: 'Konto verwalten',
     openCart: 'Warenkorb öffnen',
     language: 'Sprache',
     announcements: {
@@ -219,7 +218,6 @@ export default {
     subscriptions: 'Abonnements',
     myOrders: 'Meine Bestellungen',
     account: 'Konto',
-    merchantPortal: 'Händlerportal ↗',
     support: 'Support',
     copyright: '© {year} {name}. Powered by Conciar.',
   },
@@ -289,6 +287,7 @@ export default {
       attemptsRemaining: 'Ungültiger Code. Noch {n} Versuch übrig. | Ungültiger Code. Noch {n} Versuche übrig.',
       invalidCode: 'Ungültiger oder abgelaufener Code.',
       resendError: 'Erneutes Senden fehlgeschlagen. Bitte versuchen Sie es erneut.',
+      sampleData: 'Beispieldaten: Jeder 6-stellige Code funktioniert.',
     },
   },
   subscriptions: {

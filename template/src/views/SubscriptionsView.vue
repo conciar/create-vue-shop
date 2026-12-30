@@ -27,7 +27,7 @@ onMounted(() => catalog.fetchConnectProducts({ subscription: true }))
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-14">
       <div
         v-for="perk in [
-          { icon: '🍷', label: t('subscriptions.perks.handpicked') },
+          { icon: '✨', label: t('subscriptions.perks.handpicked') },
           { icon: '📦', label: t('subscriptions.perks.freeDelivery') },
           { icon: '📖', label: t('subscriptions.perks.tastingNotes') },
           { icon: '✕',  label: t('subscriptions.perks.cancelAnytime') },

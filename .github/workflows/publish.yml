@@ -1,6 +1,8 @@
 name: Publish
 
 # Fires only when a version tag is pushed (e.g. `git tag v0.1.1 && git push --tags`).
+# A prerelease such as v1.0.0-rc.1 goes to npm's `next` tag, so `@latest` keeps
+# pointing at the last stable version.
 # Requires an NPM_TOKEN repository secret (Settings → Secrets → Actions) with
 # publish rights to the @conciar scope. Until that secret exists this workflow is
 # dormant — it never runs on normal pushes.
@@ -23,7 +25,11 @@ jobs:
         run: npm ci && npx vitest run && npm run build
       - name: Verify the CLI
         run: npm test
+      - name: Check the tag matches package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - name: Publish to npm
-        run: npm publish --access public
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish --access public --tag "$tag"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -186,18 +186,6 @@ function setLocale(code: string) {
                 </svg>
                 {{ t('nav.mySubscriptions') }}
               </RouterLink>
-              <a
-                href="https://portal.conciar.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                @click="userMenuOpen = false"
-                class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4 text-gray-400">
-                  <path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd" />
-                </svg>
-                {{ t('nav.manageAccount') }} ↗
-              </a>
               <div class="border-t border-black/6 mt-1 pt-1">
                 <button
                   @click="customerAuth.logout(); userMenuOpen = false"
@@ -250,9 +238,6 @@ function setLocale(code: string) {
       </template>
       <RouterLink to="/subscriptions" class="py-2.5 text-sm font-medium text-gray-700 hover:text-black" @click="closeAll">{{ t('nav.subscriptions') }}</RouterLink>
       <RouterLink to="/products" class="py-2.5 text-sm font-medium text-gray-700 hover:text-black" @click="closeAll">{{ t('nav.shop') }}</RouterLink>
-      <a href="https://portal.conciar.com" target="_blank" rel="noopener noreferrer" class="py-2.5 text-sm font-medium text-gray-700 hover:text-black">
-        {{ t('nav.manageAccount') }} ↗
-      </a>
 
       <!-- Language switcher (mobile) -->
       <div class="border-t border-black/6 pt-3 mt-1">

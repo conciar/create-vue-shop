@@ -11,7 +11,8 @@
     "template",
     "!template/node_modules",
     "!template/dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test test/cli.test.mjs"
@@ -23,6 +24,12 @@
     "access": "public"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conciar/create-vue-shop.git"
+  },
+  "homepage": "https://github.com/conciar/create-vue-shop#readme",
+  "bugs": "https://github.com/conciar/create-vue-shop/issues",
   "keywords": [
     "conciar",
     "storefront",

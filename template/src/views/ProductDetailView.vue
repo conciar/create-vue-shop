@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
 import { useCompareStore } from '@/stores/compare'
 import PromoBadge from '@/components/promo/PromoBadge.vue'
 import { conciarApi } from '@/api/conciar'
+import { setPageMeta } from '@/composables/usePageMeta'
 import { formatMoney, discountDisplay } from '@/utils/money'
 import { productImage } from '@/utils/images'
 import { cycleLabel } from '@/utils/billing'
@@ -35,6 +36,8 @@ onMounted(async () => {
 
 const name        = computed(() => product.value ? (product.value.resolved_info ?? product.value.default_info).name : '')
 const description = computed(() => product.value ? (product.value.resolved_info ?? product.value.default_info).description : null)
+// Names the tab once the product is known.
+watch(product, () => { if (product.value) setPageMeta(name.value, description.value) })
 // ── Variants ──────────────────────────────────────────────────────────────────
 const selectedVariantId = ref<number | null>(null)
 const variants       = computed(() => (product.value?.variants ?? []).filter(v => v.active))

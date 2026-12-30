@@ -7,6 +7,7 @@ import { useStoreConfigStore } from '@/stores/storeConfig'
 import { useCountriesStore, formatCountryName } from '@/stores/countries'
 import { conciarApi } from '@/api/conciar'
 import { billingLabel as cycleSentence } from '@/utils/billing'
+import { formatMoney } from '@/utils/money'
 import { useModalA11y } from '@/composables/useModalA11y'
 import { useAddressFormat } from '@/composables/useAddressFormat'
 import type { ConciarCustomerSubscription, ConciarMandatePaymentMethod, ConciarSwapVariant, ConciarSwapProduct, ConciarCartShippingMethod, ConciarOrderAddress } from '@/api/conciar-types'
@@ -568,7 +569,7 @@ const commitmentProgress = computed(() => {
             <div class="bg-gray-50 rounded-xl px-3 py-3">
               <p class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">{{ t('sub.stats.price') }}</p>
               <p class="font-mono text-sm font-semibold text-charcoal">
-                {{ sub.product.retail_price?.display_price ?? (sub.product.retail_price ? `€ ${sub.product.retail_price.amount}` : '–') }}
+                {{ sub.product.retail_price?.display_price ?? (sub.product.retail_price ? formatMoney(Number(sub.product.retail_price.amount), sub.product.retail_price.currency) : '–') }}
               </p>
               <p class="font-mono text-xs text-gray-400 mt-0.5">× {{ sub.quantity }}</p>
             </div>
@@ -1216,7 +1217,7 @@ const commitmentProgress = computed(() => {
                   <path fill-rule="evenodd" d="M15 8A7 7 0 1 1 1 8a7 7 0 0 1 14 0ZM9 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM6.75 8a.75.75 0 0 0 0 1.5h.75v1.75a.75.75 0 0 0 1.5 0v-2.5A.75.75 0 0 0 8.25 8h-1.5Z" clip-rule="evenodd"/>
                 </svg>
                 <i18n-t keypath="sub.modal.payment.mandateNotice" tag="p" class="font-mono text-xs text-blue-700 leading-relaxed">
-                  <template #amount><strong>€ 0,01</strong></template>
+                  <template #amount><strong>{{ formatMoney(0.01) }}</strong></template>
                 </i18n-t>
               </div>
 

@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { formatMoney } from '@/utils/money'
+import { orderTotals } from '@/utils/orderTotals'
 import type { ConciarCreatedOrder } from '@/api/conciar-types'
 
 const { t } = useI18n()
@@ -20,23 +22,18 @@ const promotionLines = computed(() => order.value?.lines.filter(l => l.type.name
 const shippingLine = computed(() => order.value?.lines.find(l => l.type.name === 'shipping') ?? null)
 const feeLine      = computed(() => order.value?.lines.find(l => l.type.name === 'payment_fee') ?? null)
 
-// Prefer the net row (total_ex_tax) for the subtotal; fall back to the legacy
-// subtotal row when the order carries no tax. tax_total renders its own line.
-const subtotal = computed(() =>
-  order.value?.prices.find(p => p.type.name === 'total_ex_tax')?.amount
-  ?? order.value?.prices.find(p => p.type.name === 'subtotal')?.amount
-  ?? null,
-)
-const taxTotal = computed(() => order.value?.prices.find(p => p.type.name === 'total_tax')?.amount ?? null)
-const total    = computed(() => order.value?.prices.find(p => p.type.name === 'total_price')?.amount ?? null)
+const totals   = computed(() => orderTotals(order.value?.prices ?? []))
+const subtotal = computed(() => totals.value.subtotal?.amount ?? null)
+const taxTotal = computed(() => totals.value.tax?.amount ?? null)
+const total    = computed(() => totals.value.total?.amount ?? null)
 // One row per applied coupon (negative); total_price is already net of these.
-const couponDiscounts = computed(() => order.value?.prices.filter(p => p.type.name === 'coupon_discount') ?? [])
+const couponDiscounts = computed(() => order.value?.prices.filter(p => p.type?.name === 'coupon_discount') ?? [])
 
 function formatAmount(amount: string) {
-  return `€ ${parseFloat(amount).toFixed(2).replace('.', ',')}`
+  return formatMoney(parseFloat(amount), order.value?.currency)
 }
 function formatDiscount(amount: string) {
-  return `− € ${Math.abs(parseFloat(amount)).toFixed(2).replace('.', ',')}`
+  return `− ${formatAmount(amount)}`
 }
 </script>
 

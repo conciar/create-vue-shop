@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useModalA11y } from '@/composables/useModalA11y'
+import { currencyFormat, formatMoney } from '@/utils/money'
 import type { ConciarPriceWarning } from '@/api/conciar-types'
 
 defineProps<{ warnings: ConciarPriceWarning[] }>()
@@ -12,9 +13,6 @@ const { t } = useI18n()
 const dialogRef = ref<HTMLElement | null>(null)
 useModalA11y(dialogRef, () => emit('cancel'))
 
-function fmt(amount: number) {
-  return `€ ${amount.toFixed(2).replace('.', ',')}`
-}
 </script>
 
 <template>
@@ -54,12 +52,12 @@ function fmt(amount: number) {
             <p class="font-mono text-xs text-gray-400">{{ w.sku }}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0 font-mono text-sm">
-            <span class="line-through text-gray-400">{{ fmt(w.original_price) }}</span>
+            <span class="line-through text-gray-400">{{ formatMoney(w.original_price, w.currency ? currencyFormat(w.currency) : null) }}</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3 h-3 text-gray-300 shrink-0">
               <path fill-rule="evenodd" d="M2 8a.75.75 0 0 1 .75-.75h8.69L8.22 4.03a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5a.75.75 0 0 1-1.06-1.06l3.22-3.22H2.75A.75.75 0 0 1 2 8Z" clip-rule="evenodd"/>
             </svg>
             <span :class="['font-semibold', w.new_price > w.original_price ? 'text-red-600' : 'text-green-600']">
-              {{ fmt(w.new_price) }}
+              {{ formatMoney(w.new_price, w.currency ? currencyFormat(w.currency) : null) }}
             </span>
           </div>
         </div>

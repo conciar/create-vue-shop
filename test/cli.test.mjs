@@ -64,3 +64,11 @@ test('refuses a directory that is not empty', t => {
   const again = spawnSync(process.execPath, [CLI, 'my-shop'], { cwd: res.dir, encoding: 'utf8', input: '' })
   assert.equal(again.status, 1)
 })
+
+test('--currency is written to .env.local, and must be a currency code', t => {
+  assert.match(run(t, 'my-shop').env('my-shop'), /^VITE_CURRENCY=EUR$/m)
+  assert.match(run(t, 'my-shop', '--currency', 'usd').env('my-shop'), /^VITE_CURRENCY=USD$/m)
+  const res = run(t, 'my-shop', '--currency', 'dollars')
+  assert.equal(res.status, 1)
+  assert.deepEqual(readdirSync(res.dir), [])
+})

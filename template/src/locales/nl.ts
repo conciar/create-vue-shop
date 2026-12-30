@@ -69,7 +69,6 @@ export default {
     signOut: 'Afmelden',
     myOrders: 'Mijn bestellingen',
     mySubscriptions: 'Mijn abonnementen',
-    manageAccount: 'Account beheren',
     openCart: 'Winkelwagen openen',
     language: 'Taal',
     announcements: {
@@ -219,7 +218,6 @@ export default {
     subscriptions: 'Abonnementen',
     myOrders: 'Mijn bestellingen',
     account: 'Account',
-    merchantPortal: 'Merchant Portal ↗',
     support: 'Ondersteuning',
     copyright: '© {year} {name}. Powered by Conciar.',
   },
@@ -289,6 +287,7 @@ export default {
       attemptsRemaining: 'Onjuiste code. Nog {n} poging over. | Onjuiste code. Nog {n} pogingen over.',
       invalidCode: 'Ongeldige of verlopen code.',
       resendError: 'Opnieuw verzenden mislukt. Probeer het opnieuw.',
+      sampleData: 'Voorbeelddata: elke code van 6 cijfers werkt.',
     },
   },
   subscriptions: {

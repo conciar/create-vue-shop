@@ -598,7 +598,7 @@ describe('AccountSubscriptionDetailView — status and interval variants', () =>
       } as never,
     }))
     const { wrapper } = await mountSub()
-    expect(wrapper.text()).toContain('19.99')
+    expect(wrapper.text()).toContain('€ 19,99')
   })
 
   it('shows a dash when the product has no price at all', async () => {

@@ -116,7 +116,7 @@ describe('CartView — shipping destination', () => {
 
   it('restricts options to storeConfig.supportedCountries when set', async () => {
     useCartStore().add(productItem, 'product')
-    useStoreConfigStore().config = { supported_countries: ['NL'] } as never
+    useStoreConfigStore().config = { supported_countries: [1] } as never
     const wrapper = mountView()
     await vi.waitFor(() => expect(wrapper.text()).toContain('Netherlands'))
     expect(wrapper.text()).not.toContain('Germany')

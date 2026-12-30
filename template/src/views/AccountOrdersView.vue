@@ -4,6 +4,7 @@ import { useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCustomerStore } from '@/stores/customer'
 import { conciarApi } from '@/api/conciar'
+import { orderTotals } from '@/utils/orderTotals'
 import type { ConciarCustomerOrder, ConciarCustomerOrdersData, ConciarCustomerOrderLine } from '@/api/conciar-types'
 
 const { t, locale } = useI18n()
@@ -33,7 +34,7 @@ onMounted(() => fetchOrders())
 
 // Last price entry in the array is the grand total
 function totalDisplay(order: ConciarCustomerOrder) {
-  return order.prices.at(-1)?.display_price ?? '–'
+  return orderTotals(order.prices).total?.display_price ?? '–'
 }
 
 function productLines(order: ConciarCustomerOrder): ConciarCustomerOrderLine[] {

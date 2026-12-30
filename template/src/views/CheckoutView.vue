@@ -16,7 +16,7 @@ import PriceWarningModal from '@/components/checkout/PriceWarningModal.vue'
 import CheckoutIssuesModal from '@/components/checkout/CheckoutIssuesModal.vue'
 import type { ConciarCartShippingMethod, ConciarCartPaymentMethod, ConciarPriceWarning, ConciarCheckoutIssue, ConciarCouponWarning, ConciarPickupLocation } from '@/api/conciar-types'
 import type { CheckoutForm, BillingAddress, SubscriptionBox } from '@/types'
-import { SHOP_NAME } from '@/config'
+import { SHOP_NAME, TERMS_URL, PRIVACY_URL } from '@/config'
 
 const { t } = useI18n()
 const cart = useCartStore()
@@ -96,7 +96,7 @@ function applyAddress(addr: typeof savedAddresses.value[0]) {
   if (addr.house_number)  form.value.houseNumber = addr.house_number
   if (addr.city)          form.value.city        = addr.city
   form.value.postcode     = addr.zipcode ?? ''
-  if (addr.country?.iso2) form.value.country     = addr.country.iso2.toUpperCase()
+  if (addr.country?.iso_code_2) form.value.country     = addr.country.iso_code_2.toUpperCase()
 }
 
 // Phone pre-fill from saved profile
@@ -110,7 +110,7 @@ watch(() => customerAuth.customer?.phones, (phones) => {
 const filteredCountries = computed(() => {
   const allowed = storeConfig.supportedCountries
   if (!allowed.length) return countriesStore.countries
-  return countriesStore.countries.filter(c => allowed.includes(c.iso_code_2.toUpperCase()))
+  return countriesStore.countries.filter(c => allowed.includes(c.id))
 })
 
 const { selectedCountry, showPostcode, showState, zipcodeBeforeCity, houseNumberFirst } =
@@ -662,7 +662,7 @@ async function handleRemoveIssue(issue: ConciarCheckoutIssue) {
                   </div>
                   <div class="text-sm">
                     <p class="font-medium">{{ addr.street }} {{ addr.house_number }}</p>
-                    <p class="text-gray-500 font-mono text-xs">{{ addr.zipcode }} {{ addr.city }} · {{ addr.country?.iso2 }}</p>
+                    <p class="text-gray-500 font-mono text-xs">{{ addr.zipcode }} {{ addr.city }} · {{ addr.country?.iso_code_2 }}</p>
                   </div>
                 </button>
                 <button
@@ -1200,13 +1200,13 @@ async function handleRemoveIssue(issue: ConciarCheckoutIssue) {
           </div>
 
           <!-- Terms / Privacy -->
-          <p v-if="storeConfig.checkout?.termsUrl || storeConfig.checkout?.privacyUrl" class="text-xs text-gray-400 text-center">
-            <template v-if="storeConfig.checkout?.termsUrl">
-              <a :href="storeConfig.checkout.termsUrl" target="_blank" class="underline hover:text-charcoal transition-colors">{{ t('checkout.terms') }}</a>
+          <p v-if="TERMS_URL || PRIVACY_URL" class="text-xs text-gray-400 text-center">
+            <template v-if="TERMS_URL">
+              <a :href="TERMS_URL" target="_blank" class="underline hover:text-charcoal transition-colors">{{ t('checkout.terms') }}</a>
             </template>
-            <template v-if="storeConfig.checkout?.termsUrl && storeConfig.checkout?.privacyUrl"> · </template>
-            <template v-if="storeConfig.checkout?.privacyUrl">
-              <a :href="storeConfig.checkout.privacyUrl" target="_blank" class="underline hover:text-charcoal transition-colors">{{ t('checkout.privacy') }}</a>
+            <template v-if="TERMS_URL && PRIVACY_URL"> · </template>
+            <template v-if="PRIVACY_URL">
+              <a :href="PRIVACY_URL" target="_blank" class="underline hover:text-charcoal transition-colors">{{ t('checkout.privacy') }}</a>
             </template>
           </p>
 

@@ -57,7 +57,7 @@ const total = computed(() => cart.total)
 const shipsToCountries = computed(() => {
   const allowed = storeConfig.supportedCountries
   const source = allowed.length
-    ? countries.countries.filter(c => allowed.includes(c.iso_code_2.toUpperCase()))
+    ? countries.countries.filter(c => allowed.includes(c.id))
     : countries.countries
   return source
     .map(c => ({ iso: c.iso_code_2.toUpperCase(), name: formatCountryName(c.name) }))

@@ -69,7 +69,6 @@ export default {
     signOut: 'Se déconnecter',
     myOrders: 'Mes commandes',
     mySubscriptions: 'Mes abonnements',
-    manageAccount: 'Gérer mon compte',
     openCart: 'Ouvrir le panier',
     language: 'Langue',
     announcements: {
@@ -219,7 +218,6 @@ export default {
     subscriptions: 'Abonnements',
     myOrders: 'Mes commandes',
     account: 'Compte',
-    merchantPortal: 'Espace marchand ↗',
     support: 'Assistance',
     copyright: '© {year} {name}. Powered by Conciar.',
   },
@@ -289,6 +287,7 @@ export default {
       attemptsRemaining: 'Code incorrect. {n} tentative restante. | Code incorrect. {n} tentatives restantes.',
       invalidCode: 'Code invalide ou expiré.',
       resendError: 'Échec du renvoi. Veuillez réessayer.',
+      sampleData: 'Données d\'exemple : n\'importe quel code à 6 chiffres fonctionne.',
     },
   },
   subscriptions: {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatMoney, discountDisplay } from './money'
+import { currencyFormat, formatMoney, discountDisplay } from './money'
 
 describe('formatMoney', () => {
   it('formats with euro defaults (€ 1.234,56)', () => {
@@ -23,6 +23,18 @@ describe('formatMoney', () => {
   it('supports zero-decimal currencies', () => {
     const yen = { symbol_icon: '¥', decimal_places: 0, decimal_separator: '.', thousand_separator: ',' }
     expect(formatMoney(1500, yen)).toBe('¥ 1,500')
+  })
+})
+
+describe('currencyFormat', () => {
+  it('knows how a currency is written from its code', () => {
+    expect(formatMoney(1234.5, currencyFormat('EUR'))).toBe('€ 1.234,50')
+    expect(formatMoney(1234.5, currencyFormat('USD'))).toBe('$ 1,234.50')
+    expect(formatMoney(1500, currencyFormat('JPY'))).toBe('¥ 1,500')
+  })
+
+  it('falls back to the code itself', () => {
+    expect(formatMoney(5, currencyFormat('nope!'))).toBe('nope! 5.00')
   })
 })
 

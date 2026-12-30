@@ -69,7 +69,6 @@ export default {
     signOut: 'Sign out',
     myOrders: 'My orders',
     mySubscriptions: 'My subscriptions',
-    manageAccount: 'Manage account',
     openCart: 'Open cart',
     language: 'Language',
     announcements: {
@@ -219,7 +218,6 @@ export default {
     subscriptions: 'Subscriptions',
     myOrders: 'My Orders',
     account: 'Account',
-    merchantPortal: 'Merchant Portal ↗',
     support: 'Support',
     copyright: '© {year} {name}. Powered by Conciar.',
   },
@@ -289,6 +287,7 @@ export default {
       attemptsRemaining: 'Incorrect code. {n} attempt left. | Incorrect code. {n} attempts left.',
       invalidCode: 'Invalid or expired code.',
       resendError: 'Resend failed. Please try again.',
+      sampleData: 'Sample data: any 6-digit code works.',
     },
   },
   subscriptions: {

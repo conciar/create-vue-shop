@@ -33,11 +33,12 @@ const HELP = `
     --api-url <url>     Conciar API base URL (default: https://api.conciar.com)
     --api-key <key>     Conciar Connect API key (omit to start with sample data)
     --channel <key>     Conciar sales channel key
+    --currency <code>   Currency the sales channel sells in (default: EUR)
     -y, --yes           Don't prompt; use the options and defaults
     -h, --help          Show this help
     -v, --version       Show the version
 `
-const VALUE_FLAGS = new Set(['name', 'api-url', 'api-key', 'channel'])
+const VALUE_FLAGS = new Set(['name', 'api-url', 'api-key', 'channel', 'currency'])
 const BOOLEAN_FLAGS = new Set(['yes', 'help', 'version'])
 const SHORT_FLAGS = { '-y': '--yes', '-h': '--help', '-v': '--version' }
 
@@ -126,6 +127,8 @@ async function main() {
     const apiUrl = await field('api-url', 'Conciar API base URL', 'https://api.conciar.com')
     const apiKey = await field('api-key', 'Conciar Connect API key (empty = sample data)', '')
     const channelKey = await field('channel', 'Conciar sales channel key', '')
+    const currency = (await field('currency', 'Currency the shop sells in', 'EUR')).trim().toUpperCase()
+    if (!/^[A-Z]{3}$/.test(currency)) throw new Error(`Not a currency code: ${currency} (use one like EUR)`)
     rl?.close()
 
     console.log(`\n  ${c.cyan}Scaffolding into ${dest}…${c.reset}`)
@@ -154,6 +157,12 @@ async function main() {
       `VITE_SHOP_NAME=${projectName}`,
       `VITE_CONCIAR_API_URL=${apiKey ? apiUrl : ''}`,
       'VITE_APP_URL=http://localhost:5173',
+      '# Must match the currency of your sales channel, or orders are refused.',
+      `VITE_CURRENCY=${currency}`,
+      '# Optional: shown in the footer, and the legal pages in the checkout, when set.',
+      'VITE_SUPPORT_EMAIL=',
+      'VITE_TERMS_URL=',
+      'VITE_PRIVACY_URL=',
       '',
     ].join('\n')
     writeFileSync(join(dest, '.env.local'), env)

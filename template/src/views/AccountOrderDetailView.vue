@@ -4,6 +4,8 @@ import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCustomerStore } from '@/stores/customer'
 import { conciarApi } from '@/api/conciar'
+import { formatMoney } from '@/utils/money'
+import { orderTotals } from '@/utils/orderTotals'
 import type {
   ConciarCustomerOrderDetail,
   ConciarCustomerCreditNote,
@@ -36,12 +38,9 @@ const productLines = computed(() => order.value?.lines.filter(l => l.type.name =
 const shippingLine = computed(() => order.value?.lines.find(l => l.type.name === 'shipping') ?? null)
 const feeLines     = computed(() => order.value?.lines.filter(l => l.type.name === 'payment_fee') ?? [])
 
-// The customer-order price rows expose only a numeric `type_id` (no named type),
-// so we rely on the API's documented row order: subtotal first, grand total last.
-// (The order-create response in OrderConfirmationView carries `type.name` and is
-// matched by name there; this endpoint can't be.)
-const subtotalDisplay = computed(() => order.value?.prices[0]?.display_price ?? null)
-const totalDisplay    = computed(() => order.value?.prices.at(-1)?.display_price ?? null)
+const totals = computed(() => orderTotals(order.value?.prices ?? []))
+const subtotalDisplay = computed(() => totals.value.subtotal?.display_price ?? null)
+const totalDisplay    = computed(() => totals.value.total?.display_price ?? null)
 
 const transaction = computed(() => order.value?.invoice?.transactions?.[0] ?? null)
 
@@ -55,11 +54,11 @@ function creditLineTotal(line: ConciarCustomerCreditNoteLine) {
       ?? line.prices[0] ?? null
 }
 
-// Refunded total for a credit note = sum of its line totals, formatted like the payment
-// amount above (the storefront is EUR-only).
+// Refunded total for a credit note = sum of its line totals, formatted in the
+// order's currency.
 function creditNoteTotal(cn: ConciarCustomerCreditNote): string {
   const sum = cn.lines.reduce((acc, l) => acc + (parseFloat(creditLineTotal(l)?.amount ?? '0') || 0), 0)
-  return '€ ' + sum.toFixed(2).replace('.', ',')
+  return formatMoney(sum, order.value?.currency)
 }
 
 function formatCountryName(name: string) {
@@ -165,22 +164,22 @@ function formatDate(iso: string) {
         <div class="border-t border-black/8 grid sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-black/8">
 
           <!-- Shipping address -->
-          <div v-if="order.address" class="px-6 py-5">
+          <div v-if="order.shipping_address" class="px-6 py-5">
             <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">{{ t('account.order.deliveryAddress') }}</p>
             <div class="text-sm text-gray-700 leading-relaxed space-y-0.5">
-              <p v-if="order.address.street">
-                {{ order.address.street }} {{ order.address.house_number }}
-                <span v-if="order.address.apartment"> {{ order.address.apartment }}</span>
+              <p v-if="order.shipping_address.street">
+                {{ order.shipping_address.street }} {{ order.shipping_address.house_number }}
+                <span v-if="order.shipping_address.apartment"> {{ order.shipping_address.apartment }}</span>
               </p>
-              <p>{{ order.address.zipcode }} {{ order.address.city }}</p>
-              <p v-if="order.address.state" class="text-gray-500">{{ order.address.state }}</p>
-              <p v-if="order.address.country" class="text-gray-500">{{ formatCountryName(order.address.country.name) }}</p>
+              <p>{{ order.shipping_address.zipcode }} {{ order.shipping_address.city }}</p>
+              <p v-if="order.shipping_address.state" class="text-gray-500">{{ order.shipping_address.state }}</p>
+              <p v-if="order.shipping_address.country" class="text-gray-500">{{ formatCountryName(order.shipping_address.country.name) }}</p>
             </div>
           </div>
 
           <!-- Billing address (only shown when different from shipping) -->
           <div
-            v-if="order.billing_address && (order.billing_address.street !== order.address?.street || order.billing_address.city !== order.address?.city)"
+            v-if="order.billing_address && (order.billing_address.street !== order.shipping_address?.street || order.billing_address.city !== order.shipping_address?.city)"
             class="px-6 py-5 border-t sm:border-t-0 sm:border-l border-black/8 col-span-2 sm:col-span-1"
           >
             <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">{{ t('account.order.billingAddress') }}</p>
@@ -216,7 +215,7 @@ function formatDate(iso: string) {
               >
                 {{ transaction.status.name }}
               </span>
-              <span class="font-mono text-sm font-semibold">€ {{ parseFloat(transaction.amount).toFixed(2).replace('.', ',') }}</span>
+              <span class="font-mono text-sm font-semibold">{{ formatMoney(parseFloat(transaction.amount), order.currency) }}</span>
             </div>
             <p v-if="transaction.paid_at" class="font-mono text-xs text-gray-400 mt-2">
               {{ t('account.order.paidOn', { date: formatDate(transaction.paid_at) }) }}

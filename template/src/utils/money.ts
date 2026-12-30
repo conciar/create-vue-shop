@@ -1,6 +1,9 @@
+import { SHOP_CURRENCY } from '@/config'
+
 // Currency-aware money formatting that mirrors the API's display_price style
 // (e.g. "€ 1.234,56"). Pass any currency-like object (converted_retail_price /
-// tax / cart currency all carry these fields); falls back to euro defaults.
+// tax / cart currency all carry these fields); whatever it leaves out comes from
+// the shop's currency.
 export interface MoneyCurrency {
   symbol_icon?: string
   decimal_places?: number
@@ -8,11 +11,31 @@ export interface MoneyCurrency {
   thousand_separator?: string
 }
 
+/** How to write amounts in a currency we only have the ISO code of, e.g. "USD". */
+export function currencyFormat(code: string): Required<MoneyCurrency> {
+  const euro = code === 'EUR'
+  const separators = { decimal_separator: euro ? ',' : '.', thousand_separator: euro ? '.' : ',' }
+  try {
+    const intl = new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
+    return {
+      symbol_icon: intl.formatToParts(0).find(p => p.type === 'currency')!.value,
+      decimal_places: intl.resolvedOptions().maximumFractionDigits!,
+      ...separators,
+    }
+  } catch {
+    return { symbol_icon: code, decimal_places: 2, ...separators } // not an ISO code
+  }
+}
+
+/** The shop's own currency (VITE_CURRENCY). */
+export const shopCurrency = currencyFormat(SHOP_CURRENCY)
+
+const withoutEmpty = (currency?: MoneyCurrency | null) =>
+  Object.fromEntries(Object.entries(currency ?? {}).filter(([, v]) => v != null)) as MoneyCurrency
+
 export function formatMoney(amount: number, currency?: MoneyCurrency | null): string {
-  const places = currency?.decimal_places ?? 2
-  const symbol = currency?.symbol_icon ?? '€'
-  const dec = currency?.decimal_separator ?? ','
-  const thou = currency?.thousand_separator ?? '.'
+  const { symbol_icon: symbol, decimal_places: places, decimal_separator: dec, thousand_separator: thou } =
+    { ...shopCurrency, ...withoutEmpty(currency) }
   const [intPart, frac] = Math.abs(amount).toFixed(places).split('.')
   const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, thou)
   const body = frac != null ? `${grouped}${dec}${frac}` : grouped

@@ -147,6 +147,14 @@ describe('server.mjs', () => {
     expect(res.headers.location).toBeUndefined()
   })
 
+  it('sends security headers with every answer', async () => {
+    for (const path of ['/', '/api/store/config', '/api/nope']) {
+      expect((await send('GET', path)).headers).toMatchObject({
+        'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin',
+      })
+    }
+  })
+
   it('rejects an oversized payment return', async () => {
     expect((await send('POST', '/payments/buckaroo/return', 'x'.repeat(MAX_RETURN_BODY + 1))).status).toBe(413)
   })

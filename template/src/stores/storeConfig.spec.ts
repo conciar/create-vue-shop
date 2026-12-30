@@ -10,7 +10,7 @@ beforeEach(() => {
 })
 
 const config = (over: Partial<ConciarStoreConfig> = {}) =>
-  ({ supported_countries: ['NL'], checkout: { guestCheckout: true }, couponsStackable: true, ...over }) as ConciarStoreConfig
+  ({ supported_countries: [146], checkout: { guestCheckout: true }, couponsStackable: true, ...over }) as ConciarStoreConfig
 
 describe('storeConfig store', () => {
   it('fetch loads the config and exposes derived getters', async () => {
@@ -21,7 +21,7 @@ describe('storeConfig store', () => {
     expect(store.loading).toBe(false)
     expect(store.error).toBeNull()
     expect(store.isActive).toBe(true)
-    expect(store.supportedCountries).toEqual(['NL'])
+    expect(store.supportedCountries).toEqual([146])
     expect(store.checkout).toEqual({ guestCheckout: true })
     expect(store.couponsStackable).toBe(true)
   })

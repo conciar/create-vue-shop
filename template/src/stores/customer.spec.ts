@@ -106,3 +106,18 @@ describe('customer store — logout', () => {
     expect(localStorage.getItem('customer_org_id')).toBeNull()
   })
 })
+
+describe('customer store — leftovers from sample data', () => {
+  it('drops a sample-data session once the shop uses the real API', async () => {
+    localStorage.setItem('customer_token', 'sample-data')
+    localStorage.setItem('customer_org_id', '1')
+    vi.resetModules()
+    vi.stubEnv('VITE_CONCIAR_API_URL', 'https://api.example.com')
+    const { useCustomerStore: live } = await import('./customer')
+    const customer = live(createPinia())
+    vi.unstubAllEnvs()
+    vi.resetModules()
+    expect(customer.isLoggedIn).toBe(false)
+    expect(localStorage.getItem('customer_org_id')).toBeNull()
+  })
+})

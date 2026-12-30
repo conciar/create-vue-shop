@@ -50,7 +50,7 @@ describe('ProductCard — basic rendering', () => {
 
   it('shows the product image when a file is present', () => {
     const wrapper = mountWithPlugins(ProductCard, {
-      props: { product: product({ files: [{ url: 'https://example.com/a.jpg', type: { name: 'image' } }] as never }) },
+      props: { product: product({ files: [{ image_url: 'https://example.com/a.jpg', type: { name: 'image' } }] as never }) },
     })
     expect(wrapper.find('img').attributes('src')).toBe('https://example.com/a.jpg')
   })

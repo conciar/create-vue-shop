@@ -109,9 +109,10 @@ function fetchOk(body: unknown, status = 200) {
 }
 
 describe('conciarApi — mock mode (VITE_CONCIAR_API_URL unset)', () => {
-  it('storeConfig.get returns the demo store config', async () => {
+  it('storeConfig.get returns a usable demo config', async () => {
     const config = await conciarApi.storeConfig.get()
-    expect(config.general.store_name).toBe('Demo Store')
+    expect(config.checkout.guestCheckout).toBe(true)
+    expect(config.supported_countries.length).toBeGreaterThan(0)
   })
 
   it('countries.list returns the demo country list', async () => {
@@ -154,14 +155,6 @@ describe('conciarApi — mock mode (VITE_CONCIAR_API_URL unset)', () => {
     expect(child.slug).toBeTruthy()
   })
 
-  it('paymentMethods.list returns an empty list', async () => {
-    expect(await conciarApi.paymentMethods.list()).toEqual([])
-  })
-
-  it('shippingMethods.list returns an empty list', async () => {
-    expect(await conciarApi.shippingMethods.list()).toEqual([])
-  })
-
   it('shipping.locations and deliveryOptions return empty lists', async () => {
     expect(await conciarApi.shipping.locations({ country_code: 'NL', postal_code: '1234AB' })).toEqual([])
     expect(await conciarApi.shipping.deliveryOptions({ country_code: 'NL', postal_code: '1234AB', house_number: '1' })).toEqual([])
@@ -173,8 +166,7 @@ describe('conciarApi — mock mode (VITE_CONCIAR_API_URL unset)', () => {
     expect(await conciarApi.cart.checkoutCheck('tok')).toEqual({ can_proceed: true, issues: [], has_changes: false, warnings: [] })
   })
 
-  it('orders.getStatus and getStatusByTransaction return mock statuses', async () => {
-    expect((await conciarApi.orders.getStatus('ORD-1')).reference).toBe('ORD-1')
+  it('orders.getStatusByTransaction returns a paid mock status', async () => {
     expect((await conciarApi.orders.getStatusByTransaction('tx-1')).is_paid).toBe(true)
   })
 
@@ -220,7 +212,8 @@ describe('conciarApi — mock mode (VITE_CONCIAR_API_URL unset)', () => {
       const cheap = await conciarApi.connect.products.list({ price_max: 0 })
       expect(cheap.data).toEqual([])
       const subs = await conciarApi.connect.products.list({ subscription: true })
-      expect(subs.data).toEqual([])
+      expect(subs.data.length).toBeGreaterThan(0)
+      expect(subs.data.every(p => p.is_subscription && p.subscription_detail)).toBe(true)
     })
 
     it('paginates results with per_page/page', async () => {
@@ -236,7 +229,20 @@ describe('conciarApi — mock mode (VITE_CONCIAR_API_URL unset)', () => {
   })
 })
 
-describe('conciarApi — request() (always hits fetch, mock or not)', () => {
+describe('conciarApi — request()', () => {
+  // Logging in is simulated in mock mode, so these need the live client.
+  let conciarApi: typeof import('./conciar').conciarApi
+  let maintenanceState: typeof import('./conciar').maintenanceState
+  beforeEach(async () => {
+    vi.resetModules()
+    vi.stubEnv('VITE_CONCIAR_API_URL', 'https://api.example.com')
+    ;({ conciarApi, maintenanceState } = await import('./conciar'))
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
   it('sends the expected headers and resolves JSON on success', async () => {
     localStorage.setItem('customer_token', 'my-token')
     localStorage.setItem('locale', 'de')
@@ -250,6 +256,7 @@ describe('conciarApi — request() (always hits fetch, mock or not)', () => {
       headers: expect.objectContaining({
         'Accept-Language': 'de',
         'X-Language': 'de',
+        'X-Currency': 'EUR',
         Authorization: 'Bearer my-token',
       }),
     }))
@@ -308,11 +315,6 @@ describe('conciarApi — request() (always hits fetch, mock or not)', () => {
     vi.stubGlobal('fetch', fetchOk({ cart: { items: [] } }))
     expect((await conciarApi.cart.sync({ cart_token: 'tok', items: [] })).items).toEqual([])
     expect((await conciarApi.cart.get('tok')).items).toEqual([])
-  })
-
-  it('discounts.apply resolves through request()', async () => {
-    vi.stubGlobal('fetch', fetchOk({ data: { code: 'SAVE10' } }))
-    expect((await conciarApi.discounts.apply('SAVE10')).code).toBe('SAVE10')
   })
 })
 
@@ -396,7 +398,7 @@ describe('conciarApi — live mode (VITE_CONCIAR_API_URL set)', () => {
     expect(body.card_token).toBeUndefined()
   })
 
-  it('hits the real (non-mock) endpoint for products.get, getDetail, paymentMethods and shippingMethods', async () => {
+  it('hits the real (non-mock) endpoint for products.get and getDetail', async () => {
     const liveApi = await loadLiveApi()
 
     vi.stubGlobal('fetch', fetchOk({ data: { id: 1, resolved_info: { name: 'A' } } }))
@@ -404,28 +406,16 @@ describe('conciarApi — live mode (VITE_CONCIAR_API_URL set)', () => {
 
     vi.stubGlobal('fetch', fetchOk({ data: { id: 1 } }))
     expect((await liveApi.products.getDetail('1')).id).toBe(1)
-
-    vi.stubGlobal('fetch', fetchOk({ data: [{ id: 1 }] }))
-    expect(await liveApi.paymentMethods.list()).toEqual([{ id: 1 }])
-
-    vi.stubGlobal('fetch', fetchOk({ data: [{ id: 1 }] }))
-    expect(await liveApi.shippingMethods.list()).toEqual([{ id: 1 }])
   })
 
-  it('hits the real endpoint for discounts.apply and shipping.deliveryOptions', async () => {
+  it('hits the real endpoint for shipping.deliveryOptions', async () => {
     const liveApi = await loadLiveApi()
-    vi.stubGlobal('fetch', fetchOk({ data: { code: 'SAVE10' } }))
-    expect((await liveApi.discounts.apply('SAVE10')).code).toBe('SAVE10')
-
     vi.stubGlobal('fetch', fetchOk({ delivery_options: [{ date: '2026-01-01' }] }))
     expect(await liveApi.shipping.deliveryOptions({ country_code: 'NL', postal_code: '1000AA', house_number: '1' })).toEqual([{ date: '2026-01-01' }])
   })
 
-  it('hits the real endpoint for orders.getStatus/getStatusByTransaction', async () => {
+  it('hits the real endpoint for orders.getStatusByTransaction', async () => {
     const liveApi = await loadLiveApi()
-    vi.stubGlobal('fetch', fetchOk({ order: { reference: 'ORD-1' } }))
-    expect((await liveApi.orders.getStatus('ORD-1')).reference).toBe('ORD-1')
-
     vi.stubGlobal('fetch', fetchOk({ transaction_key: 'txn-1' }))
     expect((await liveApi.orders.getStatusByTransaction('txn-1')).transaction_key).toBe('txn-1')
   })
@@ -527,8 +517,66 @@ describe('mock product listing', () => {
   it('filters by text, price and purchase type, and pages the result', async () => {
     const { list } = conciarApi.connect.products
     expect((await list({ q: 'PRODUCT 2' })).data).toHaveLength(1)
-    expect((await list({ price_min: 50, price_max: 100 })).data.map(p => p.converted_retail_price?.amount)).toEqual([79])
-    expect((await list({ subscription: true })).data).toEqual([])
-    expect(await list({ per_page: 3, page: 2 })).toMatchObject({ current_page: 2, last_page: 2, total: 4 })
+    expect((await list({ price_min: 50, price_max: 100 })).data.map(p => p.converted_retail_price?.amount)).toEqual([79, 59])
+    expect((await list({ subscription: true })).data.map(p => p.subscription_detail?.billing_cycle_unit)).toEqual(['monthly', 'monthly', 'quarterly'])
+    expect(await list({ per_page: 3, page: 2 })).toMatchObject({ current_page: 2, last_page: 3, total: 7 })
+  })
+})
+
+describe('mock login', () => {
+  it('signs in with any code, without calling the API', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    await conciarApi.auth.requestOtp('a@b.nl', 'email')
+    await conciarApi.auth.resendOtp('a@b.nl', 'email')
+    const res = await conciarApi.auth.verifyOtp('a@b.nl', 'email', '123456')
+    expect(res).toMatchObject({ status: true, data: { customer: { email: 'a@b.nl' } } })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('what the live API sends', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+  async function live(env: Record<string, string> = {}) {
+    vi.resetModules()
+    vi.stubEnv('VITE_CONCIAR_API_URL', 'https://api.example.com')
+    for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
+    return (await import('./conciar')).conciarApi
+  }
+
+  it('maps the flat sales-channel preferences', async () => {
+    const api = await live()
+    vi.stubGlobal('fetch', fetchOk({ config: { guestCheckout: false, supportedCountries: [146], couponsStackable: true } }))
+    expect(await api.storeConfig.get()).toMatchObject({
+      checkout: { guestCheckout: false, requireShipping: true }, supported_countries: [146], couponsStackable: true,
+    })
+    vi.stubGlobal('fetch', fetchOk({ config: {} }))
+    expect(await api.storeConfig.get()).toMatchObject({ checkout: { guestCheckout: true }, supported_countries: [] })
+  })
+
+  it('asks for prices in the configured currency', async () => {
+    const api = await live({ VITE_CURRENCY: ' usd ' })
+    const fetchMock = fetchOk({ countries: [] })
+    vi.stubGlobal('fetch', fetchMock)
+    await api.countries.list()
+    expect(fetchMock.mock.calls[0][1].headers['X-Currency']).toBe('USD')
+  })
+
+  it('returns a wrong login code as a result, and throws on any other failure', async () => {
+    const api = await live()
+    const wrong = { status: false, message: 'Invalid code', attempts_remaining: 2 }
+    vi.stubGlobal('fetch', fetchOk(wrong, 401))
+    expect(await api.auth.verifyOtp('a@b.nl', 'email', '1')).toEqual(wrong)
+    vi.stubGlobal('fetch', fetchOk({ message: 'Too many requests' }, 429))
+    await expect(api.auth.verifyOtp('a@b.nl', 'email', '1')).rejects.toMatchObject({ status: 429 })
+  })
+
+  it('turns the bare [] of a customer without orders into an empty page', async () => {
+    const api = await live()
+    vi.stubGlobal('fetch', fetchOk({ orders: [] }))
+    expect(await api.customerOrders.list('tok')).toMatchObject({ data: [], total: 0, last_page: 1 })
   })
 })

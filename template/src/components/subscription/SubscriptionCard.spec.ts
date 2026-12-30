@@ -42,8 +42,8 @@ describe('SubscriptionCard', () => {
 
   it('formats price and shows a struck-through original price when present', () => {
     const wrapper = mountWithPlugins(SubscriptionCard, { props: { box: box({ price: 59, originalPrice: 79 }) } })
-    expect(wrapper.text()).toContain('€59.00')
-    expect(wrapper.text()).toContain('€79.00')
+    expect(wrapper.text()).toContain('€ 59,00')
+    expect(wrapper.text()).toContain('€ 79,00')
   })
 
   it('labels the CTA "Subscribe" for subscriptions and "Add to cart" otherwise', () => {

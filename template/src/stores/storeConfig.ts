@@ -26,7 +26,7 @@ export const useStoreConfigStore = defineStore('storeConfig', () => {
   // general.active is not present in the current API response — default to true
   const isActive = computed(() => true)
 
-  // ISO-2 codes of shippable countries; empty array means no restriction
+  // Ids of shippable countries; empty array means no restriction
   const supportedCountries = computed(() => config.value?.supported_countries ?? [])
 
   const checkout = computed(() => config.value?.checkout ?? null)

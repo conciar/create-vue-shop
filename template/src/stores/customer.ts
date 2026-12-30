@@ -1,6 +1,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { conciarApi } from '@/api/conciar'
+import { MOCK_MODE, MOCK_TOKEN } from '@/config'
 import type { OtpIdentifierType, OtpCustomer } from '@/api/conciar-types'
 
 const CUSTOMER_ID_KEY  = 'customer_org_id'
@@ -11,6 +12,11 @@ export const useCustomerStore = defineStore('customer', () => {
   const identifier = ref('')
   const identifierType = ref<OtpIdentifierType>('email')
   const otpSent = ref(false)
+
+  // A session left over from sample data means nothing to the real API.
+  if (!MOCK_MODE && localStorage.getItem(TOKEN_KEY) === MOCK_TOKEN) {
+    [TOKEN_KEY, CUSTOMER_KEY, CUSTOMER_ID_KEY].forEach(key => localStorage.removeItem(key))
+  }
 
   const accessToken = ref<string | null>(localStorage.getItem(TOKEN_KEY))
   const customer = ref<OtpCustomer | null>(

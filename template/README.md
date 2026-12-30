@@ -10,7 +10,8 @@ npm run dev
 
 The dev server runs on <http://localhost:5173>. With `VITE_CONCIAR_API_URL`
 empty the shop runs in **mock mode** against built-in sample data, so it works
-before any credentials exist.
+before any credentials exist. Any 6-digit code signs you in there.
+Placing an order needs a real store.
 
 ## Configuration
 
@@ -24,6 +25,9 @@ Connection settings live in `.env.local`, which the scaffolder generated for you
 | `VITE_SHOP_NAME` | Shop display name — logo, footer, copyright, page title |
 | `VITE_CONCIAR_API_URL` | Any non-empty value switches off mock mode |
 | `VITE_APP_URL` | Public URL of the shop |
+| `VITE_CURRENCY` | ISO code of the currency to shop in (default `EUR`). Must match the sales channel's prices, or Conciar refuses the order |
+| `VITE_SUPPORT_EMAIL` | Support address linked in the footer (optional) |
+| `VITE_TERMS_URL`, `VITE_PRIVACY_URL` | Legal pages linked in the footer and checkout (optional, but most shops need them) |
 | `PORT` | Port the production server listens on (default `3000`) |
 
 The secret API key is never bundled. In development the Vite proxy injects it;
@@ -55,6 +59,7 @@ alike. When you call a new endpoint from `src/api/conciar.ts`, add it to
 - **Fonts** — also in `src/assets/main.css`.
 - **Copy** — `src/locales/*.ts`, with `en` / `nl` / `fr` / `de` in parity. Visitors start in their browser's language, else English. Remove languages you don't need from `src/i18n.ts` and `src/utils/locale.ts`.
 - **Product images** — `src/utils/images.ts` is the single place that decides what a product's picture is. Point it at placeholder artwork if your catalogue has no uploads yet.
+- **Page titles** — each route's `meta.titleKey` in `src/router/index.ts`; a page can name itself with `setPageMeta()`, as the product page does.
 - **Billing wording** — `src/utils/billing.ts` renders every "Monthly" / "Every 3 months" label from the `billing.*` locale keys.
 
 ## Layout
@@ -81,4 +86,7 @@ npm start
 `/api` to Conciar with the credentials attached, serves the SPA with history
 fallback, and converts the payment provider's POST return into a GET redirect.
 Deploy `server.mjs`, `server-rules.mjs` and `dist/` together.
+It caches the hashed files in `/assets` for a year and sets basic security headers.
+`VITE_*` values are built in, so rebuild after changing them.
 Run it behind your own TLS-terminating reverse proxy, or any Node host.
+Add `Strict-Transport-Security` there, and a Content-Security-Policy if you use one.

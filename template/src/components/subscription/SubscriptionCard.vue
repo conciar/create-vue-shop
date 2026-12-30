@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
 import { cycleLabel } from '@/utils/billing'
+import { formatMoney } from '@/utils/money'
 import { productSlug } from '@/utils/slug'
 import type { SubscriptionBox } from '@/types'
 
@@ -67,8 +68,8 @@ function addToCart() {
       <!-- Price + CTA -->
       <div class="mt-auto pt-4 border-t border-black/6 flex items-center justify-between">
         <div>
-          <span class="font-mono text-2xl font-semibold">€{{ box.price.toFixed(2) }}</span>
-          <span v-if="box.originalPrice" class="text-sm text-gray-400 line-through ml-2">€{{ box.originalPrice.toFixed(2) }}</span>
+          <span class="font-mono text-2xl font-semibold">{{ formatMoney(box.price) }}</span>
+          <span v-if="box.originalPrice" class="text-sm text-gray-400 line-through ml-2">{{ formatMoney(box.originalPrice) }}</span>
           <p v-if="intervalLabel" data-test="billing-cycle" class="text-xs text-gray-400 mt-0.5">{{ intervalLabel }}</p>
         </div>
         <button

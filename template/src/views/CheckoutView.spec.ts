@@ -10,6 +10,10 @@ import { conciarApi } from '@/api/conciar'
 import type { Product, SubscriptionBox } from '@/types'
 import type { ConciarCountry, ConciarCartShippingMethod, ConciarCartPaymentMethod, ConciarCartSyncRequest } from '@/api/conciar-types'
 
+vi.mock('@/config', async original => ({
+  ...await original<typeof import('@/config')>(), TERMS_URL: 'https://x/terms', PRIVACY_URL: 'https://x/privacy',
+}))
+
 const nl: ConciarCountry = {
   id: 1, name: 'netherlands', iso_code_2: 'NL', call_prefix: 31,
   has_zipcode: true, has_state: false, address_format: '{street} {house_number}\n{zipcode} {city}',
@@ -65,7 +69,7 @@ beforeEach(() => {
 
   const storeConfig = useStoreConfigStore()
   storeConfig.config = {
-    checkout: { guestCheckout: true, requirePhone: false, requireShipping: true, termsUrl: null, privacyUrl: null },
+    checkout: { guestCheckout: true, requirePhone: false, requireShipping: true },
     supported_countries: [],
   } as never
 })
@@ -172,8 +176,8 @@ describe('CheckoutView — signed-in prefill', () => {
     customer.customer = {
       first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com',
       shipping_addresses: [
-        { id: 1, street: 'Main St', house_number: '1', city: 'Amsterdam', zipcode: '1000AA', country: { iso2: 'nl' } },
-        { id: 2, street: 'Other St', house_number: '2', city: 'Rotterdam', zipcode: '2000BB', country: { iso2: 'nl' } },
+        { id: 1, street: 'Main St', house_number: '1', city: 'Amsterdam', zipcode: '1000AA', country: { iso_code_2: 'nl' } },
+        { id: 2, street: 'Other St', house_number: '2', city: 'Rotterdam', zipcode: '2000BB', country: { iso_code_2: 'nl' } },
       ],
     } as never
     const { wrapper } = await mountCheckout()
@@ -522,8 +526,8 @@ describe('CheckoutView — additional branch coverage', () => {
     customer.customer = {
       first_name: 'Ada', last_name: 'Lovelace', email: 'ada@example.com',
       shipping_addresses: [
-        { id: 1, street: 'Main St', house_number: '1', city: 'Amsterdam', zipcode: '1000AA', country: { iso2: 'nl' } },
-        { id: 2, street: 'Other St', house_number: '2', city: 'Rotterdam', zipcode: '2000BB', country: { iso2: 'nl' } },
+        { id: 1, street: 'Main St', house_number: '1', city: 'Amsterdam', zipcode: '1000AA', country: { iso_code_2: 'nl' } },
+        { id: 2, street: 'Other St', house_number: '2', city: 'Rotterdam', zipcode: '2000BB', country: { iso_code_2: 'nl' } },
       ],
     } as never
     const { wrapper } = await mountCheckout()
@@ -749,11 +753,7 @@ describe('CheckoutView — order composition branches', () => {
     })
   })
 
-  it('renders terms and privacy links when the store config provides them', async () => {
-    useStoreConfigStore().config = {
-      checkout: { guestCheckout: true, termsUrl: 'https://x/terms', privacyUrl: 'https://x/privacy' },
-      supported_countries: [],
-    } as never
+  it('renders terms and privacy links when they are configured', async () => {
     const { wrapper } = await mountCheckout()
     expect(wrapper.find('a[href="https://x/terms"]').exists()).toBe(true)
     expect(wrapper.find('a[href="https://x/privacy"]').exists()).toBe(true)
@@ -761,7 +761,7 @@ describe('CheckoutView — order composition branches', () => {
 
   it('restricts the country list to storeConfig.supportedCountries', async () => {
     useStoreConfigStore().config = {
-      checkout: { guestCheckout: true }, supported_countries: ['US'],
+      checkout: { guestCheckout: true }, supported_countries: [2],
     } as never
     const { wrapper } = await mountCheckout()
     expect(wrapper.text()).toContain('United States')

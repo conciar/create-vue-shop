@@ -42,6 +42,9 @@ A working storefront, domain-neutral out of the box:
 | `VITE_SHOP_NAME` | Shop display name (logo, footer, copyright, loading screen) |
 | `VITE_CONCIAR_API_URL` | Any non-empty value switches off mock mode and enables real API calls |
 | `VITE_APP_URL` | Public URL of the shop |
+| `VITE_CURRENCY` | ISO code of the currency to shop in (default `EUR`). Must match the sales channel's prices, or Conciar refuses the order |
+| `VITE_SUPPORT_EMAIL` | Support address linked in the footer (optional) |
+| `VITE_TERMS_URL`, `VITE_PRIVACY_URL` | Legal pages linked in the footer and checkout (optional, but most shops need them) |
 | `PORT` | Port the production server listens on (optional, default `3000`) |
 
 No credentials yet? Leave the API key empty when asked and the shop starts in **mock mode** with built-in sample data. To switch to the real API, fill in the three `CONCIAR_*` values and set `VITE_CONCIAR_API_URL` to the API URL.

@@ -11,9 +11,6 @@
 // `:param` matches exactly one path segment.
 const API_ROUTES = [
   ['GET', '/countries'],
-  ['GET', '/payment-methods'],
-  ['GET', '/shipping-methods'],
-  ['POST', '/discount-codes/validate'],
 
   ['POST', '/auth/otp/request'],
   ['POST', '/auth/otp/verify'],
@@ -36,7 +33,6 @@ const API_ROUTES = [
   ['POST', '/store/cart/:token/payment-methods'],
 
   ['POST', '/store/orders'],
-  ['GET', '/store/orders/:reference'],
   ['GET', '/store/payment/:key/status'],
 
   ['GET', '/store/customer/orders'],

@@ -157,7 +157,7 @@ export interface ConciarProduct {
   subscription_detail: ConciarSubscriptionDetail | null
   variants: ConciarVariant[]
   property_values?: ConciarPropertyValue[]
-  files?: Array<{ url: string; type: { name: string } }>
+  files?: Array<{ image_url: string; type: { name: string } }>
   // Merchant's reference/original price for the strike-through + "save X%" UI.
   // Optional — absent/null when there's no "was" price. Display reference only:
   // never charged, never added to any total. Variants carry their own (above).
@@ -205,12 +205,12 @@ export interface OtpCustomerAddress {
   apartment: string | null
   city: string
   zipcode: string | null
-  country: { id: number; name: string; iso2: string }
+  country: { id: number; name: string; iso_code_2: string }
 }
 
 export interface OtpCustomerPhone {
   number: string
-  country: { id: number; call_prefix: number; iso2: string }
+  country: { id: number; call_prefix: number; iso_code_2: string }
 }
 
 export interface OtpCustomer {
@@ -239,21 +239,6 @@ export interface OtpVerifyFailed {
 }
 
 export type OtpVerifyResponse = OtpVerifySuccess | OtpVerifyFailed
-
-export interface ConciarPaymentMethod {
-  id: string
-  name: string
-  image: string | null
-  active: boolean
-}
-
-export interface ConciarShippingMethod {
-  id: string
-  name: string
-  description: string | null
-  price: number
-  active: boolean
-}
 
 export interface ConciarCartPaymentMethod {
   id: number
@@ -330,13 +315,6 @@ export interface ConciarDeliveryTimeframe {
 export interface ConciarDeliveryOption {
   date: string            // dd-mm-yyyy
   timeframes: ConciarDeliveryTimeframe[]
-}
-
-export interface ConciarDiscount {
-  code: string
-  type: 'percentage' | 'fixed'
-  value: number
-  description: string | null
 }
 
 export interface ConciarCartSyncItem {
@@ -430,36 +408,23 @@ export interface ConciarCartData {
   items: ConciarCartApiItem[]
 }
 
+// `config` as GET /store/config sends it: the sales channel's preferences.
+export interface ConciarStoreConfigResponse {
+  guestCheckout?: boolean
+  couponsStackable?: boolean
+  supportedCountries?: number[]
+  allowSubscriptionProductSwap?: boolean
+  subscriptionSwapVariantsOnly?: boolean
+}
+
+// The store config as the storefront uses it (see toStoreConfig in conciar.ts).
 export interface ConciarStoreConfig {
-  general: {
-    store_name: string
-    store_type: string
-    store_size: number
-    online_store: boolean
-    extended_holiday_hours: boolean
-  }
   checkout: {
     guestCheckout: boolean
     requirePhone: boolean
     requireShipping: boolean
-    termsUrl: string | null
-    privacyUrl: string | null
-    confirmationEmailEnabled: boolean
-    orderPrefix: string
   }
-  seo: {
-    metaTitle: string | null
-    metaDescription: string | null
-    ogImage: string | null
-    googleAnalyticsId: string | null
-    facebookPixelId: string | null
-  }
-  operating_hours: {
-    weekdays: { enabled: boolean; open: string; close: string }
-    saturday: { enabled: boolean; open: string; close: string }
-    sunday:   { enabled: boolean; open: string; close: string }
-  }
-  supported_countries: string[] // ISO 3166-1 alpha-2 codes; empty = all countries
+  supported_countries: number[] // country ids; empty = all countries
   allowSubscriptionProductSwap?: boolean
   subscriptionSwapVariantsOnly?: boolean
   // Whether more than one coupon may be stacked on a cart (per sales channel).
@@ -490,7 +455,8 @@ export interface ConciarOrderLine {
 export interface ConciarOrderPrice {
   // 'total_ex_tax' (net) and 'total_tax' rows accompany 'total_price' (gross).
   // One 'coupon_discount' row per applied coupon (negative, named after its code).
-  type: { name: 'subtotal' | 'total_ex_tax' | 'total_tax' | 'total_price' | 'coupon_discount' | string }
+  // The API may leave `type` out — read totals through utils/orderTotals.ts.
+  type?: { name: 'subtotal' | 'total_ex_tax' | 'total_tax' | 'total_price' | 'coupon_discount' | string }
   name?: string
   amount: string
   display_price?: string
@@ -511,7 +477,7 @@ export interface ConciarPriceWarning {
   name: string
   original_price: number
   new_price: number
-  currency: string
+  currency: string | null // ISO code
 }
 
 export interface ConciarOrderCreateResponse {
@@ -523,6 +489,7 @@ export interface ConciarOrderCreateResponse {
 export interface ConciarCustomerOrderPrice {
   id: number
   type_id: number
+  type?: { name: string } | null
   amount: string
   display_price: string
   currency: { symbol_icon: string; symbol: string }
@@ -686,7 +653,7 @@ export interface ConciarCustomerCreditNote {
 }
 
 export interface ConciarCustomerOrderDetail extends ConciarCustomerOrder {
-  address: ConciarCustomerOrderAddress | null
+  shipping_address: ConciarCustomerOrderAddress | null
   billing_address: ConciarCustomerOrderAddress | null
   invoice: {
     reference: string
@@ -694,14 +661,6 @@ export interface ConciarCustomerOrderDetail extends ConciarCustomerOrder {
   } | null
   // Credit notes raised against this order by refunds (one per refund). Empty if none.
   credit_notes: ConciarCustomerCreditNote[]
-}
-
-export interface ConciarOrderStatus {
-  reference: string
-  status: { name: 'pending' | 'processing' | 'paid' | 'failed' | 'cancelled' | string }
-  payment_status: { name: 'paid' | 'failed' | 'cancelled' | 'pending' | 'refunded' | string } | null
-  total: string | null
-  currency: { symbol_icon: string } | null
 }
 
 export interface ConciarPaymentStatus {
@@ -765,7 +724,7 @@ export interface ConciarConnectProduct {
     currency: { symbol: string; symbol_icon: string }
   } | null
   type: { name: string }
-  files: Array<{ url: string; type: { name: string } }>
+  files: Array<{ image_url: string; type: { name: string } }>
   subscription_detail: {
     billing_cycle_unit: string
     billing_cycle_interval: number

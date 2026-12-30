@@ -6,9 +6,9 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { i18n } from './i18n'
-import { SHOP_NAME } from './config'
+import { installPageMeta } from './composables/usePageMeta'
 
-document.title = SHOP_NAME
+installPageMeta(router, key => i18n.global.t(key))
 watchEffect(() => { document.documentElement.lang = i18n.global.locale.value })
 
 const app = createApp(App)

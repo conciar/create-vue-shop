@@ -34,8 +34,9 @@ const baseOrder = (over: Partial<ConciarCustomerOrderDetail> = {}): ConciarCusto
     { id: 1, name: 'Product A', qty: 2, type: { name: 'product' }, prices: [{ display_price: '€ 20,00' }] },
     { id: 2, name: 'Shipping', qty: 1, type: { name: 'shipping' }, prices: [{ amount: '0.00', display_price: '€ 0,00' }] },
   ] as never,
-  prices: [{ display_price: '€ 20,00' }, { display_price: '€ 20,00' }] as never,
-  address: null,
+  // No type names, in the API's order: subtotal, total, tax, total without tax.
+  prices: [{ display_price: '€ 16,53' }, { display_price: '€ 20,00' }, { display_price: '€ 3,47' }, { display_price: '€ 16,53' }] as never,
+  shipping_address: null,
   billing_address: null,
   invoice: null,
   credit_notes: [],
@@ -74,7 +75,7 @@ describe('AccountOrderDetailView', () => {
 
   it('shows the shipping address, and a separate billing address only when it differs', async () => {
     const order = baseOrder({
-      address: { street: 'Main', house_number: '1', apartment: null, zipcode: '1000AA', city: 'Town', state: null, country: { name: 'netherlands' } } as never,
+      shipping_address: { street: 'Main', house_number: '1', apartment: null, zipcode: '1000AA', city: 'Town', state: null, country: { name: 'netherlands' } } as never,
       billing_address: { street: 'Main', house_number: '1', apartment: null, zipcode: '1000AA', city: 'Town', state: null, country: { name: 'netherlands' } } as never,
     })
     vi.spyOn(conciarApi.customerOrders, 'get').mockResolvedValue(order)
@@ -85,7 +86,7 @@ describe('AccountOrderDetailView', () => {
     vi.restoreAllMocks()
     useCustomerStore().accessToken = 'tok'
     const order2 = baseOrder({
-      address: { street: 'Main', house_number: '1', apartment: '2B', zipcode: '1000AA', city: 'Town', state: 'NH', country: { name: 'netherlands' } } as never,
+      shipping_address: { street: 'Main', house_number: '1', apartment: '2B', zipcode: '1000AA', city: 'Town', state: 'NH', country: { name: 'netherlands' } } as never,
       billing_address: { street: 'Other', house_number: '9', apartment: null, zipcode: '2000BB', city: 'Elsewhere', state: null, country: { name: 'belgium' } } as never,
     })
     vi.spyOn(conciarApi.customerOrders, 'get').mockResolvedValue(order2)
@@ -161,7 +162,7 @@ describe('AccountOrderDetailView', () => {
 
   it('shows apartment and state on both shipping and billing addresses when present', async () => {
     const order = baseOrder({
-      address: { street: 'Main', house_number: '1', apartment: '3C', zipcode: '1000AA', city: 'Town', state: 'NH', country: { name: 'netherlands' } } as never,
+      shipping_address: { street: 'Main', house_number: '1', apartment: '3C', zipcode: '1000AA', city: 'Town', state: 'NH', country: { name: 'netherlands' } } as never,
       billing_address: { street: 'Other', house_number: '9', apartment: '4D', zipcode: '2000BB', city: 'Elsewhere', state: 'ZH', country: null } as never,
     })
     vi.spyOn(conciarApi.customerOrders, 'get').mockResolvedValue(order)

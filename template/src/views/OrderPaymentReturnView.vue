@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { conciarApi } from '@/api/conciar'
+import { formatMoney } from '@/utils/money'
 
 const { t } = useI18n()
 const router         = useRouter()
@@ -94,7 +95,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer) })
       <template v-if="state === 'paid'">
         <h1 class="font-display text-3xl font-semibold mb-2">{{ t('paymentReturn.confirmed') }}</h1>
         <p v-if="orderReference" class="font-mono text-sm text-gray-400 mb-1">{{ orderReference }}</p>
-        <p v-if="amount" class="font-mono text-base font-semibold text-primary mb-4">€ {{ amount.toFixed(2).replace('.', ',') }}</p>
+        <p v-if="amount" class="font-mono text-base font-semibold text-primary mb-4">{{ formatMoney(amount) }}</p>
         <p class="text-sm text-gray-500 mb-8">{{ t('paymentReturn.confirmedEmail') }}</p>
         <RouterLink
           v-if="orderReference"
@@ -109,7 +110,7 @@ onUnmounted(() => { if (pollTimer) clearTimeout(pollTimer) })
       <template v-else-if="state === 'authorized'">
         <h1 class="font-display text-3xl font-semibold mb-2">{{ t('paymentReturn.authorizedTitle') }}</h1>
         <p v-if="orderReference" class="font-mono text-sm text-gray-400 mb-1">{{ orderReference }}</p>
-        <p v-if="amount" class="font-mono text-base font-semibold text-primary mb-4">€ {{ amount.toFixed(2).replace('.', ',') }}</p>
+        <p v-if="amount" class="font-mono text-base font-semibold text-primary mb-4">{{ formatMoney(amount) }}</p>
         <p class="text-sm text-gray-500 mb-8">{{ t('paymentReturn.authorizedDesc') }}</p>
         <RouterLink
           v-if="orderReference"

@@ -1,6 +1,6 @@
 /** The little a product needs for us to find it a picture. */
 export interface ImageableProduct {
-  files?: Array<{ url: string; type?: { name: string } | null }> | null
+  files?: Array<{ image_url: string; type?: { name: string } | null }> | null
 }
 
 /**
@@ -15,5 +15,5 @@ export interface ImageableProduct {
  * about placeholders separately.
  */
 export function productImage(product: ImageableProduct | null | undefined): string | null {
-  return product?.files?.find(f => f.type?.name === 'image')?.url ?? null
+  return product?.files?.find(f => f.type?.name === 'image')?.image_url ?? null
 }

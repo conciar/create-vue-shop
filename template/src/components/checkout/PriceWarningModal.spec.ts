@@ -17,6 +17,10 @@ describe('PriceWarningModal', () => {
     expect(wrapper.text()).toContain('€ 12,50')
   })
 
+  it('uses the currency of the warning', () => {
+    expect(mountModal([warning({ new_price: 1234.5, currency: 'USD' })]).text()).toContain('$ 1,234.50')
+  })
+
   it('shows the new price in red when it increased, green when it decreased', () => {
     const higher = mountModal([warning({ original_price: 10, new_price: 15 })])
     expect(higher.find('.text-red-600').exists()).toBe(true)

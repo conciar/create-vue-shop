@@ -113,7 +113,7 @@ describe('CompareModal — fallbacks', () => {
 
   it('shows an image, a fallback name, and a dash price for items lacking data', async () => {
     const compare = useCompareStore()
-    compare.toggle({ id: 5, files: [{ url: 'https://example.com/a.jpg', type: { name: 'image' } }] } as never)
+    compare.toggle({ id: 5, files: [{ image_url: 'https://example.com/a.jpg', type: { name: 'image' } }] } as never)
     vi.spyOn(conciarApi.products, 'getDetail').mockResolvedValue(detail())
     const wrapper = mountWithPlugins(CompareModal)
     await vi.waitFor(() => expect(wrapper.text()).not.toContain('Loading details…'))

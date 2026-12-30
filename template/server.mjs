@@ -149,13 +149,23 @@ function serveStatic(req, res) {
     }
   }
   const type = MIME[extname(filePath)] || 'application/octet-stream'
-  res.writeHead(200, { 'Content-Type': type })
+  // Vite puts a content hash in every /assets name, so those never change.
+  // Everything else (index.html above all) is checked on each visit.
+  const cache = filePath.startsWith(join(DIST, 'assets') + sep) ? 'public, max-age=31536000, immutable' : 'no-cache'
+  res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache })
   if (req.method === 'HEAD') { res.end(); return }
   createReadStream(filePath).pipe(res)
 }
 
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN', // no other site may embed the shop
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+}
+
 const server = createServer((req, res) => {
   const url = req.url || '/'
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value)
 
   if (isApiRequest(url)) return proxyApi(req, res)
 

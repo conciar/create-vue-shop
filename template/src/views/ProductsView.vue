@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCatalogStore } from '@/stores/catalog'
+import { shopCurrency } from '@/utils/money'
 import ProductCard from '@/components/product/ProductCard.vue'
 import type { ConciarProductListParams, ConciarConnectProduct } from '@/api/conciar-types'
 
@@ -85,7 +86,7 @@ const activeChips = computed(() => {
     const min = route.query.price_min
     const max = route.query.price_max
     chips.push({
-      label: `€${min ?? 0} – €${max ?? '∞'}`,
+      label: `${shopCurrency.symbol_icon}${min ?? 0} – ${shopCurrency.symbol_icon}${max ?? '∞'}`,
       onRemove: clearPriceRange,
     })
   }

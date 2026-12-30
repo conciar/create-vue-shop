@@ -11,7 +11,8 @@ const router = createRouter({
     {
       path: '/products',
       name: 'products',
-      component: () => import('@/views/ProductsView.vue')
+      component: () => import('@/views/ProductsView.vue'),
+      meta: { titleKey: 'products.title' },
     },
     {
       path: '/product/:id/:slug',
@@ -21,65 +22,70 @@ const router = createRouter({
     {
       path: '/subscriptions',
       name: 'subscriptions',
-      component: () => import('@/views/SubscriptionsView.vue')
+      component: () => import('@/views/SubscriptionsView.vue'),
+      meta: { titleKey: 'subscriptions.title' },
     },
     {
       path: '/cart',
       name: 'cart',
-      component: () => import('@/views/CartView.vue')
+      component: () => import('@/views/CartView.vue'),
+      meta: { titleKey: 'cart.title' },
     },
     {
       path: '/checkout',
       name: 'checkout',
       component: () => import('@/views/CheckoutView.vue'),
-      meta: { fullscreen: true },
+      meta: { titleKey: 'checkout.title', fullscreen: true },
     },
     {
       path: '/order/:reference',
       name: 'order-confirmation',
-      component: () => import('@/views/OrderConfirmationView.vue')
+      component: () => import('@/views/OrderConfirmationView.vue'),
+      meta: { titleKey: 'orderConfirmation.title' },
     },
     {
       path: '/payments/:psp/return',
       name: 'order-payment-return',
-      component: () => import('@/views/OrderPaymentReturnView.vue')
+      component: () => import('@/views/OrderPaymentReturnView.vue'),
+      meta: { titleKey: 'checkout.payment.title' },
     },
     { path: '/orders', redirect: '/account/orders' },
     {
       path: '/account/orders',
       name: 'orders',
       component: () => import('@/views/AccountOrdersView.vue'),
-      meta: { requiresAuth: true },
+      meta: { titleKey: 'account.orders.title', requiresAuth: true },
     },
     {
       path: '/account/orders/:reference',
       name: 'order-detail',
       component: () => import('@/views/AccountOrderDetailView.vue'),
-      meta: { requiresAuth: true },
+      meta: { titleKey: 'account.orders.title', requiresAuth: true },
     },
     {
       path: '/account/subscriptions',
       name: 'subscriptions-account',
       component: () => import('@/views/AccountSubscriptionsView.vue'),
-      meta: { requiresAuth: true },
+      meta: { titleKey: 'account.subscriptions.title', requiresAuth: true },
     },
     {
       path: '/account/subscriptions/:id',
       name: 'subscription-detail',
       component: () => import('@/views/AccountSubscriptionDetailView.vue'),
-      meta: { requiresAuth: true },
+      meta: { titleKey: 'account.subscriptions.title', requiresAuth: true },
     },
     {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { fullscreen: true },
+      meta: { titleKey: 'login.title', fullscreen: true },
     },
     // Catch-all, last: an unknown URL gets a real page rather than an empty shell.
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
+      meta: { titleKey: 'notFound.title' },
     }
   ]
 })

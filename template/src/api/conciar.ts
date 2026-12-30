@@ -1,50 +1,33 @@
 import { reactive } from 'vue'
 import type { SubscriptionBox } from '@/types'
-import type { ConciarProduct, ConciarPaginated, ConciarResponse, ConciarPaymentMethod, ConciarShippingMethod, ConciarCartShippingMethod, ConciarCartPaymentMethod, ConciarPickupLocation, ConciarDeliveryOption, ConciarDiscount, ConciarCartSyncRequest, ConciarCartData, ConciarCartInitData, ConciarCartGetResponse, OtpIdentifierType, OtpVerifyResponse, ConciarCountry, ConciarStoreConfig, ConciarConnectProduct, ConciarConnectProductsData, ConciarFilter, ConciarProductListParams, ConciarOrderCreateParams, ConciarOrderAddress, ConciarOrderCreateResponse, ConciarCheckoutCheckResponse, ConciarOrderStatus, ConciarPaymentStatus, ConciarCustomerOrdersData, ConciarCustomerOrderDetail, ConciarCustomerSubscription, ConciarMandatePaymentMethod, ConciarSwapOptions, ConciarCategoryTree } from './conciar-types'
+import type { ConciarProduct, ConciarPaginated, ConciarResponse, ConciarCartShippingMethod, ConciarCartPaymentMethod, ConciarPickupLocation, ConciarDeliveryOption, ConciarCartSyncRequest, ConciarCartData, ConciarCartInitData, ConciarCartGetResponse, OtpIdentifierType, OtpVerifyResponse, ConciarCountry, ConciarStoreConfig, ConciarStoreConfigResponse, ConciarConnectProduct, ConciarConnectProductsData, ConciarFilter, ConciarProductListParams, ConciarOrderCreateParams, ConciarOrderAddress, ConciarOrderCreateResponse, ConciarCheckoutCheckResponse, ConciarPaymentStatus, ConciarCustomerOrdersData, ConciarCustomerOrderDetail, ConciarCustomerSubscription, ConciarMandatePaymentMethod, ConciarSwapOptions, ConciarCategoryTree } from './conciar-types'
+import { MOCK_MODE, MOCK_TOKEN, SHOP_CURRENCY } from '@/config'
+import { formatMoney, shopCurrency } from '@/utils/money'
 import { toBillingCycle } from '@/utils/billing'
 import { detectLocale } from '@/utils/locale'
 import { mockSubscriptions, mockProducts, mockCategories } from './mock'
 
-const useMock = !import.meta.env.VITE_CONCIAR_API_URL
+const useMock = MOCK_MODE
 
 // Set by the request() function when any store/* endpoint returns HTTP 503.
 // App.vue watches this to show the maintenance screen.
 export const maintenanceState = reactive({ active: false, message: '' })
 
-const mockStoreConfig: ConciarStoreConfig = {
-  general: {
-    store_name: 'Demo Store',
-    store_type: 'general',
-    store_size: 100,
-    online_store: true,
-    extended_holiday_hours: false,
-  },
-  checkout: {
-    guestCheckout: true,
-    requirePhone: false,
-    requireShipping: true,
-    termsUrl: null,
-    privacyUrl: null,
-    confirmationEmailEnabled: true,
-    orderPrefix: 'ORD-',
-  },
-  seo: {
-    metaTitle: null,
-    metaDescription: null,
-    ogImage: null,
-    googleAnalyticsId: null,
-    facebookPixelId: null,
-  },
-  operating_hours: {
-    weekdays: { enabled: true, open: '09:00', close: '21:00' },
-    saturday: { enabled: true, open: '10:00', close: '22:00' },
-    sunday:   { enabled: true, open: '11:00', close: '20:00' },
-  },
-  supported_countries: ['NL', 'DE', 'BE', 'US', 'GB'],
-  allowSubscriptionProductSwap: false,
-  subscriptionSwapVariantsOnly: false,
-  couponsStackable: false,
+/**
+ * The API's flat preferences → what the storefront uses. Phone and shipping have
+ * no setting in the API; change them here if your shop needs something else.
+ */
+function toStoreConfig(raw: ConciarStoreConfigResponse): ConciarStoreConfig {
+  return {
+    checkout: { guestCheckout: raw.guestCheckout !== false, requirePhone: false, requireShipping: true },
+    supported_countries: raw.supportedCountries ?? [],
+    allowSubscriptionProductSwap: raw.allowSubscriptionProductSwap,
+    subscriptionSwapVariantsOnly: raw.subscriptionSwapVariantsOnly,
+    couponsStackable: raw.couponsStackable,
+  }
 }
+
+const mockStoreConfig = toStoreConfig({ supportedCountries: [146, 75, 20, 219, 218] })
 
 const mockCountries: ConciarCountry[] = [
   { id: 146, name: 'netherlands',    iso_code_2: 'NL', iso_code_3: 'NLD', call_prefix: 31,  zipcode_format: '^\\d{4}\\s?[A-Z]{2}$', address_format: '{street} {house_number} {apartment}\n{zipcode} {city}\n{country}',                      has_state: false, has_zipcode: true,  phone_format: '06 12345678',     phone_digits: 9,  date_format: 'DD/MM/YYYY', icon: 'netherlands.svg',    active: true  },
@@ -74,7 +57,7 @@ async function request<T>(path: string, options: RequestInit = {}, authToken?: s
       'Content-Type': 'application/json',
       'Accept-Language': locale,
       'X-Language': locale,
-      'X-Currency': 'EUR',
+      'X-Currency': SHOP_CURRENCY,
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
@@ -139,29 +122,36 @@ export function mapProduct(p: ConciarProduct): SubscriptionBox {
 
 // ─── Connect v1 mock data & helpers ──────────────────────────────────────────
 
-const mockConnectProducts: ConciarConnectProduct[] = mockProducts.map((prod, i) => ({
+const mockPrice = (amount: number) => ({
+  amount,
+  display_price: formatMoney(amount),
+  currency: { symbol: SHOP_CURRENCY, symbol_icon: shopCurrency.symbol_icon },
+})
+
+// The plain products, then the subscriptions, so both kinds of listing have content.
+const mockConnectProducts: ConciarConnectProduct[] = [
+  ...mockProducts.map(p => ({ ...p, description: '', billingCycle: undefined })),
+  ...mockSubscriptions.filter(s => s.isSubscription),
+].map((prod, i) => ({
   id: i + 1,
   sku: null,
   ean_13: null,
   active: true,
   out_of_stock: false,
-  is_subscription: false,
-  subscription_detail: null,
-  resolved_info: { name: prod.name, description: '' },
-  converted_retail_price: {
-    amount: prod.price,
-    display_price: `€ ${prod.price.toFixed(2).replace('.', ',')}`,
-    currency: { symbol: 'EUR', symbol_icon: '€' },
-  },
-  converted_compare_price: prod.originalPrice != null
+  is_subscription: !!prod.billingCycle,
+  subscription_detail: prod.billingCycle
     ? {
-        amount: prod.originalPrice,
-        display_price: `€ ${prod.originalPrice.toFixed(2).replace('.', ',')}`,
-        currency: { symbol: 'EUR', symbol_icon: '€' },
+        billing_cycle_unit: prod.billingCycle.billing_cycle_unit ?? 'monthly',
+        billing_cycle_interval: 1,
+        minimum_commitment_cycles: null,
+        renew_commitment_on_cycle: null,
       }
     : null,
+  resolved_info: { name: prod.name, description: prod.description },
+  converted_retail_price: mockPrice(prod.price),
+  converted_compare_price: prod.originalPrice != null ? mockPrice(prod.originalPrice) : null,
   type: { name: 'physical' },
-  files: prod.image ? [{ url: prod.image, type: { name: 'image' } }] : [],
+  files: prod.image ? [{ image_url: prod.image, type: { name: 'image' } }] : [],
   properties: {},
 }))
 
@@ -209,8 +199,8 @@ export const conciarApi = {
   storeConfig: {
     async get(): Promise<ConciarStoreConfig> {
       if (useMock) return mockStoreConfig
-      const res = await request<{ config: ConciarStoreConfig }>('/store/config')
-      return res.config
+      const res = await request<{ config: ConciarStoreConfigResponse }>('/store/config')
+      return toStoreConfig(res.config)
     },
   },
 
@@ -276,7 +266,7 @@ export const conciarApi = {
           is_physical: true,
           is_digital: false,
           is_one_time_purchase: !mock.properties,
-          is_subscription: false,
+          is_subscription: mock.is_subscription,
           created_at: '',
           updated_at: '',
           retail_price: null,
@@ -287,7 +277,7 @@ export const conciarApi = {
           resolved_info: mock.resolved_info ? { id: mock.id, product_id: mock.id, language_id: 1, name: mock.resolved_info.name, description: mock.resolved_info.description, created_at: '', updated_at: '' } : null,
           default_info: { id: mock.id, product_id: mock.id, language_id: 1, name: mock.resolved_info?.name ?? '', description: mock.resolved_info?.description ?? null, created_at: '', updated_at: '' },
           type: { id: 1, name: 'physical', created_at: '', updated_at: '' },
-          subscription_detail: null,
+          subscription_detail: mock.subscription_detail as ConciarProduct['subscription_detail'],
           variants: [],
           property_values: [],
           files: mock.files,
@@ -298,28 +288,34 @@ export const conciarApi = {
     },
   },
 
-  paymentMethods: {
-    async list(): Promise<ConciarPaymentMethod[]> {
-      if (useMock) return []
-      const res = await request<ConciarResponse<ConciarPaymentMethod[]>>('/payment-methods')
-      return res.data
-    },
-  },
-
   auth: {
     async requestOtp(identifier: string, type: OtpIdentifierType): Promise<void> {
+      if (useMock) return
       await request<{ expires_in: string }>('/auth/otp/request', {
         method: 'POST',
         body: JSON.stringify({ identifier, type }),
       })
     },
     async verifyOtp(identifier: string, type: OtpIdentifierType, code: string): Promise<OtpVerifyResponse> {
-      return request<OtpVerifyResponse>('/auth/otp/verify', {
-        method: 'POST',
-        body: JSON.stringify({ identifier, type, code }),
-      })
+      if (useMock) {
+        // Any code signs in to a demo account.
+        const customer = { id: 1, first_name: 'Demo', last_name: 'Customer', email: identifier, organization_customer_id: 1 }
+        return { status: true, data: { customer, access_token: MOCK_TOKEN, token_type: 'Bearer' } }
+      }
+      try {
+        return await request<OtpVerifyResponse>('/auth/otp/verify', {
+          method: 'POST',
+          body: JSON.stringify({ identifier, type, code }),
+        })
+      } catch (e) {
+        // A wrong code is a 401 whose body says how many attempts are left.
+        const body = (e as { body?: OtpVerifyResponse | null }).body
+        if (body?.status === false) return body
+        throw e
+      }
     },
     async resendOtp(identifier: string, type: OtpIdentifierType): Promise<void> {
+      if (useMock) return
       await request<void>('/auth/otp/resend', {
         method: 'POST',
         body: JSON.stringify({ identifier, type }),
@@ -400,33 +396,7 @@ export const conciarApi = {
     },
   },
 
-  discounts: {
-    async apply(code: string): Promise<ConciarDiscount> {
-      const res = await request<ConciarResponse<ConciarDiscount>>('/discount-codes/validate', {
-        method: 'POST',
-        body: JSON.stringify({ code }),
-      })
-      return res.data
-    },
-  },
-
-  shippingMethods: {
-    async list(): Promise<ConciarShippingMethod[]> {
-      if (useMock) return []
-      const res = await request<ConciarResponse<ConciarShippingMethod[]>>('/shipping-methods')
-      return res.data
-    },
-  },
-
   orders: {
-    async getStatus(reference: string): Promise<ConciarOrderStatus> {
-      if (useMock) {
-        return { reference, status: { name: 'paid' }, payment_status: { name: 'paid' }, total: null, currency: null }
-      }
-      const res = await request<{ order: ConciarOrderStatus }>(`/store/orders/${reference}`)
-      return res.order
-    },
-
     async getStatusByTransaction(transactionKey: string): Promise<ConciarPaymentStatus> {
       if (useMock) {
         return { transaction_key: transactionKey, status: 'paid', is_paid: true, is_pending: false, is_failed: false, amount: 0, order_reference: '' }
@@ -441,7 +411,7 @@ export const conciarApi = {
             id: Date.now(),
             reference: `ORD-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
             status: { name: 'pending' },
-            currency: { symbol: 'EUR', symbol_icon: '€' },
+            currency: { symbol: SHOP_CURRENCY, symbol_icon: shopCurrency.symbol_icon },
             customer_notes: params.customerNotes ?? null,
             lines: [],
             prices: [
@@ -637,11 +607,13 @@ export const conciarApi = {
       const qs = new URLSearchParams()
       if (params?.page && params.page > 1) qs.set('page', String(params.page))
       if (params?.per_page) qs.set('per_page', String(params.per_page))
-      const res = await request<{ orders: ConciarCustomerOrdersData }>(
+      const res = await request<{ orders: ConciarCustomerOrdersData | [] }>(
         `/store/customer/orders${qs.size ? `?${qs}` : ''}`,
         {},
         accessToken,
       )
+      // A customer who never ordered here gets a bare [] instead of a page.
+      if (Array.isArray(res.orders)) return { data: [], current_page: 1, last_page: 1, per_page: 10, total: 0 }
       return res.orders
     },
 

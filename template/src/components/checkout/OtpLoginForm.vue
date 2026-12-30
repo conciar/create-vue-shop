@@ -2,6 +2,7 @@
 import { ref, computed, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useCustomerStore } from '@/stores/customer'
+import { MOCK_MODE } from '@/config'
 
 const { t } = useI18n()
 const emit    = defineEmits<{ success: [] }>()
@@ -146,6 +147,7 @@ function onCodeInput(e: Event) {
       >
         {{ t('login.otp.change') }}
       </button>
+      <p v-if="MOCK_MODE" class="text-xs text-amber-700 mt-2">{{ t('login.otp.sampleData') }}</p>
     </div>
 
     <div>
