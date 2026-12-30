@@ -1,6 +1,6 @@
 import './assets/main.css'
 
-import { createApp } from 'vue'
+import { createApp, watchEffect } from 'vue'
 import { createPinia } from 'pinia'
 
 import App from './App.vue'
@@ -9,6 +9,7 @@ import { i18n } from './i18n'
 import { SHOP_NAME } from './config'
 
 document.title = SHOP_NAME
+watchEffect(() => { document.documentElement.lang = i18n.global.locale.value })
 
 const app = createApp(App)
 

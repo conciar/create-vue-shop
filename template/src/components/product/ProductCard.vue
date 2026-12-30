@@ -50,7 +50,7 @@ const taxNote = computed(() => {
   const tax = props.product.tax
   if (!tax || tax.tax_total <= 0) return null
   const labels = tax.components.map(c => c.name).join(' + ')
-  return `Incl. ${formatMoney(tax.tax_total, tax.currency)}${labels ? ` ${labels}` : ''}`
+  return t('product.inclTax', { label: `${formatMoney(tax.tax_total, tax.currency)}${labels ? ` ${labels}` : ''}` })
 })
 const slug  = computed(() => productSlug(name.value, props.product.sku ?? props.product.id))
 
@@ -111,7 +111,7 @@ function addToCart(e: Event) {
       <!-- Out of stock badge -->
       <div v-if="product.out_of_stock" class="absolute inset-0 bg-white/60 flex items-center justify-center">
         <span class="font-mono text-xs font-semibold text-gray-500 bg-white border border-black/10 rounded-full px-3 py-1">
-          Out of stock
+          {{ t('product.outOfStock') }}
         </span>
       </div>
     </RouterLink>
@@ -137,7 +137,7 @@ function addToCart(e: Event) {
           type="button"
           :class="['flex-1 font-mono text-[10px] font-semibold px-2 py-1 rounded-lg border transition-colors', selectedPurchaseType === 'one_time' ? 'bg-charcoal text-white border-charcoal' : 'bg-white text-gray-400 border-black/10 hover:border-black/25']"
           @click="selectedPurchaseType = 'one_time'"
-        >Once</button>
+        >{{ t('product.once') }}</button>
       </div>
 
       <!-- Billing interval badge (subscription only, no choice) -->
@@ -159,9 +159,9 @@ function addToCart(e: Event) {
           @click="addToCart"
           class="shrink-0 bg-charcoal text-white text-xs font-mono font-medium px-3 py-1.5 rounded-xl hover:bg-primary transition-colors"
         >
-          Add to cart
+          {{ t('product.addToCart') }}
         </button>
-        <span v-else class="shrink-0 text-xs font-mono text-gray-400">Out of stock</span>
+        <span v-else class="shrink-0 text-xs font-mono text-gray-400">{{ t('product.outOfStock') }}</span>
       </div>
 
       <!-- Compare toggle -->
@@ -182,7 +182,7 @@ function addToCart(e: Event) {
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3.5 h-3.5">
           <path fill-rule="evenodd" d="M8.22 3.22a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1-1.06 1.06L9 5.06V10a.75.75 0 0 1-1.5 0V5.06L6.03 6.53a.75.75 0 0 1-1.06-1.06l2.25-2.25ZM5.5 12.75a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/>
         </svg>
-        {{ inCompare ? 'Added to compare' : 'Compare' }}
+        {{ inCompare ? t('product.addedToCompare') : t('compare.compare') }}
       </button>
     </div>
   </div>

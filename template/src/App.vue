@@ -38,7 +38,7 @@ onMounted(() => {
   <div v-else-if="maintenanceState.active" class="min-h-screen bg-cream flex items-center justify-center px-6">
     <div class="text-center max-w-sm">
       <p class="font-display text-4xl mb-4">{{ SHOP_NAME }}</p>
-      <p class="font-mono text-gray-500 text-sm">{{ maintenanceState.message || 'We are temporarily offline for maintenance. Please check back soon.' }}</p>
+      <p class="font-mono text-gray-500 text-sm">{{ maintenanceState.message || $t('common.maintenance') }}</p>
     </div>
   </div>
 

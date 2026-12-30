@@ -5,6 +5,8 @@
 // Interactive:    npm create @conciar/vue-shop my-shop
 // Non-interactive: create-vue-shop my-shop --api-url https://api.conciar.com \
 //                    --api-key KEY --channel CH --name "My Shop"
+//
+// Without an API key the shop starts in mock mode, on built-in sample data.
 import {
   existsSync, mkdirSync, readdirSync, statSync,
   copyFileSync, renameSync, readFileSync, writeFileSync,
@@ -23,19 +25,39 @@ const c = {
   reset: '\x1b[0m', bold: '\x1b[1m', dim: '\x1b[2m',
   cyan: '\x1b[36m', green: '\x1b[32m', red: '\x1b[31m', yellow: '\x1b[33m',
 }
+const HELP = `
+  Usage: npm create @conciar/vue-shop@latest [directory] [-- options]
+
+  Options:
+    --name <name>       Shop name (default: the directory name)
+    --api-url <url>     Conciar API base URL (default: https://api.conciar.com)
+    --api-key <key>     Conciar Connect API key (omit to start with sample data)
+    --channel <key>     Conciar sales channel key
+    -y, --yes           Don't prompt; use the options and defaults
+    -h, --help          Show this help
+    -v, --version       Show the version
+`
+const VALUE_FLAGS = new Set(['name', 'api-url', 'api-key', 'channel'])
+const BOOLEAN_FLAGS = new Set(['yes', 'help', 'version'])
+const SHORT_FLAGS = { '-y': '--yes', '-h': '--help', '-v': '--version' }
+
 const b = (s) => `${c.bold}${s}${c.reset}`
 
 // Tiny arg parser: positional args + `--flag value` / `--flag=value` / `--bool`.
+// Unknown flags are errors, so a typo never silently scaffolds the wrong thing.
 function parseArgs(args) {
   const out = { _: [] }
   for (let i = 0; i < args.length; i++) {
-    const a = args[i]
-    if (a.startsWith('--')) {
-      const key = a.slice(2)
-      if (key.includes('=')) { const [k, ...v] = key.split('='); out[k] = v.join('=') }
-      else if (i + 1 < args.length && !args[i + 1].startsWith('--')) { out[key] = args[++i] }
-      else out[key] = true
-    } else out._.push(a)
+    const a = SHORT_FLAGS[args[i]] ?? args[i]
+    if (!a.startsWith('-')) { out._.push(a); continue }
+
+    const [, key, value] = a.match(/^--([^=]+)(?:=([^]*))?$/) ?? []
+    if (BOOLEAN_FLAGS.has(key) && value === undefined) out[key] = true
+    else if (VALUE_FLAGS.has(key)) {
+      const next = value ?? args[++i]
+      if (next === undefined || (value === undefined && next.startsWith('--'))) throw new Error(`--${key} needs a value.`)
+      out[key] = next
+    } else throw new Error(`Unknown option: ${a} (see --help)`)
   }
   return out
 }
@@ -58,6 +80,19 @@ function toPackageName(name) {
 }
 
 async function main() {
+  let args
+  try {
+    args = parseArgs(argv.slice(2))
+  } catch (err) {
+    console.error(`${c.red}✖ ${err.message}${c.reset}`)
+    exit(1)
+  }
+  if (args.help) { console.log(HELP); return }
+  if (args.version) {
+    console.log(JSON.parse(readFileSync(join(HERE, 'package.json'), 'utf8')).version)
+    return
+  }
+
   console.log(`\n  ${b('Create a Conciar shop')} ${c.dim}(@conciar/create-vue-shop)${c.reset}\n`)
 
   if (!existsSync(TEMPLATE_DIR)) {
@@ -65,7 +100,6 @@ async function main() {
     exit(1)
   }
 
-  const args = parseArgs(argv.slice(2))
   // Prompt only on a real TTY; otherwise (CI / piped) take flags or defaults.
   const interactive = Boolean(input.isTTY) && !args.yes
   const rl = interactive ? createInterface({ input, output }) : null
@@ -78,7 +112,7 @@ async function main() {
   }
   // Use a flag if supplied, else prompt/default.
   const field = async (flag, label, def) =>
-    args[flag] != null && args[flag] !== true ? String(args[flag]) : ask(label, def)
+    args[flag] ?? ask(label, def)
 
   try {
     const target = args._[0] || (await ask('Project directory', 'my-conciar-shop')) || 'my-conciar-shop'
@@ -90,7 +124,7 @@ async function main() {
 
     const projectName = await field('name', 'Project name', basename(dest))
     const apiUrl = await field('api-url', 'Conciar API base URL', 'https://api.conciar.com')
-    const apiKey = await field('api-key', 'Conciar Connect API key', '')
+    const apiKey = await field('api-key', 'Conciar Connect API key (empty = sample data)', '')
     const channelKey = await field('channel', 'Conciar sales channel key', '')
     rl?.close()
 
@@ -115,18 +149,20 @@ async function main() {
       `CONCIAR_API_KEY=${apiKey}`,
       `CONCIAR_SALES_CHANNEL_KEY=${channelKey}`,
       '',
-      '# Browser-safe (VITE_ prefix). Any non-empty VITE_CONCIAR_API_URL disables mock mode.',
+      '# Browser-safe (VITE_ prefix). Leave VITE_CONCIAR_API_URL empty for mock mode (sample',
+      '# data); set it to the API URL to use the real API with the credentials above.',
       `VITE_SHOP_NAME=${projectName}`,
-      `VITE_CONCIAR_API_URL=${apiUrl}`,
+      `VITE_CONCIAR_API_URL=${apiKey ? apiUrl : ''}`,
       'VITE_APP_URL=http://localhost:5173',
       '',
     ].join('\n')
     writeFileSync(join(dest, '.env.local'), env)
 
-    const rel = target.startsWith('.') ? target : `./${target}`
+    const rel = /^[./]/.test(target) ? target : `./${target}`
     console.log(`\n  ${c.green}✓ Done!${c.reset} Your Conciar shop is ready.\n`)
     if (!apiKey) {
-      console.log(`  ${c.yellow}! No API key set — fill in CONCIAR_API_KEY / CONCIAR_SALES_CHANNEL_KEY in ${rel}/.env.local${c.reset}\n`)
+      console.log(`  ${c.yellow}! No API key, so the shop starts in mock mode with sample data.${c.reset}`)
+      console.log(`  ${c.yellow}  To go live, set CONCIAR_API_KEY, CONCIAR_SALES_CHANNEL_KEY and VITE_CONCIAR_API_URL in ${rel}/.env.local${c.reset}\n`)
     }
     console.log('  Next steps:\n')
     console.log(`    ${b(`cd ${rel}`)}`)

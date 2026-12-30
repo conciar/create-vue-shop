@@ -1,4 +1,4 @@
-import type { Product, SubscriptionBox, Order } from '@/types'
+import type { Product, SubscriptionBox } from '@/types'
 import type { ConciarCategoryTree } from './conciar-types'
 
 export const mockProducts: Product[] = [
@@ -17,7 +17,7 @@ export const mockSubscriptions: SubscriptionBox[] = [
     tagline: 'Everything you need to get going',
     description: 'A monthly plan with the essentials — a simple way to get started.',
     price: 59,
-    frequency: 'monthly',
+    billingCycle: { billing_cycle_unit: 'monthly' },
     image: 'https://picsum.photos/seed/starter/600/400',
     highlights: ['3 items/month', 'Free delivery', 'Cancel anytime'],
   },
@@ -29,7 +29,7 @@ export const mockSubscriptions: SubscriptionBox[] = [
     description: 'Our most popular plan — a larger monthly selection with extra perks.',
     price: 119,
     originalPrice: 139,
-    frequency: 'monthly',
+    billingCycle: { billing_cycle_unit: 'monthly' },
     image: 'https://picsum.photos/seed/pro/600/400',
     highlights: ['6 items/month', 'Priority support', 'Free delivery', 'Cancel anytime'],
     popular: true,
@@ -41,7 +41,7 @@ export const mockSubscriptions: SubscriptionBox[] = [
     tagline: 'The full experience, quarterly',
     description: 'For enthusiasts — a premium quarterly selection with everything included.',
     price: 349,
-    frequency: 'quarterly',
+    billingCycle: { billing_cycle_unit: 'quarterly' },
     image: 'https://picsum.photos/seed/premium/600/400',
     highlights: ['6 premium items/quarter', 'Gift packaging', 'Priority delivery'],
   },
@@ -52,7 +52,7 @@ export const mockSubscriptions: SubscriptionBox[] = [
     tagline: 'A one-time selection of three items',
     description: 'Three hand-picked items in a single one-off bundle.',
     price: 69,
-    frequency: 'monthly',
+    billingCycle: { billing_cycle_unit: 'monthly' },
     image: 'https://picsum.photos/seed/bundle-a/600/400',
     highlights: ['3 items', 'Free delivery'],
   },
@@ -63,7 +63,7 @@ export const mockSubscriptions: SubscriptionBox[] = [
     tagline: 'Six items in one package',
     description: 'A larger one-off bundle of six items at a great value.',
     price: 109,
-    frequency: 'monthly',
+    billingCycle: { billing_cycle_unit: 'monthly' },
     image: 'https://picsum.photos/seed/bundle-b/600/400',
     highlights: ['6 items', 'Free delivery'],
   },
@@ -74,58 +74,10 @@ export const mockSubscriptions: SubscriptionBox[] = [
     tagline: 'A ready-to-give selection',
     description: 'A curated one-off bundle, perfect for gifting on any occasion.',
     price: 89,
-    frequency: 'monthly',
+    billingCycle: { billing_cycle_unit: 'monthly' },
     image: 'https://picsum.photos/seed/bundle-c/600/400',
     highlights: ['3 items', 'Gift packaging', 'Free delivery'],
   },
-]
-
-export const mockOrders: Order[] = [
-  {
-    id: 'ORD-2024-0042',
-    createdAt: '2024-11-15T10:23:00Z',
-    status: 'delivered',
-    items: [
-      { id: 'p3', type: 'product', product: mockProducts[2], quantity: 2, price: 79 },
-      { id: 'p1', type: 'product', product: mockProducts[0], quantity: 1, price: 29 }
-    ],
-    subtotal: 187,
-    shipping: 0,
-    total: 187,
-    address: {
-      firstName: 'Jan',
-      lastName: 'de Vries',
-      email: 'jan@example.com',
-      phone: '+31 6 12345678',
-      address: 'Herengracht',
-      houseNumber: '182',
-      city: 'Amsterdam',
-      postcode: '1016 BR',
-      country: 'Netherlands'
-    }
-  },
-  {
-    id: 'ORD-2024-0038',
-    createdAt: '2024-10-02T14:05:00Z',
-    status: 'delivered',
-    items: [
-      { id: 's2', type: 'subscription', product: mockSubscriptions[1], quantity: 1, price: 119 }
-    ],
-    subtotal: 119,
-    shipping: 0,
-    total: 119,
-    address: {
-      firstName: 'Jan',
-      lastName: 'de Vries',
-      email: 'jan@example.com',
-      phone: '+31 6 12345678',
-      address: 'Herengracht',
-      houseNumber: '182',
-      city: 'Amsterdam',
-      postcode: '1016 BR',
-      country: 'Netherlands'
-    }
-  }
 ]
 
 /**

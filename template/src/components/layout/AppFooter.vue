@@ -1,5 +1,5 @@
 <template>
-  <footer class="bg-charcoal text-white mt-24" aria-label="Footer">
+  <footer class="bg-charcoal text-white mt-24">
     <div class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-3 gap-12">
       <div>
         <p class="font-display text-xl font-semibold mb-3">{{ SHOP_NAME }}</p>

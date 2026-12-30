@@ -9,6 +9,8 @@ npm create @conciar/vue-shop@latest my-shop
 # or: npm create @conciar/vue-shop@latest   (prompts for the directory)
 ```
 
+Pass `-- --help` to see the options for running without prompts.
+
 You'll be asked for a project name and your Conciar API base URL, Connect API key, and sales-channel key. The CLI scaffolds the app, writes `.env.local`, and prints the next steps:
 
 ```bash
@@ -42,7 +44,7 @@ A working storefront, domain-neutral out of the box:
 | `VITE_APP_URL` | Public URL of the shop |
 | `PORT` | Port the production server listens on (optional, default `3000`) |
 
-Leave `VITE_CONCIAR_API_URL` empty to run in **mock mode** with built-in sample data — handy for a first look before wiring credentials.
+No credentials yet? Leave the API key empty when asked and the shop starts in **mock mode** with built-in sample data. To switch to the real API, fill in the three `CONCIAR_*` values and set `VITE_CONCIAR_API_URL` to the API URL.
 
 ## Deploy to production
 
@@ -53,7 +55,7 @@ npm run build      # outputs static assets to ./dist
 npm start          # serves ./dist + proxies /api with the secret injected server-side
 ```
 
-`server.mjs` reads `CONCIAR_API_URL`, `CONCIAR_API_KEY`, and `CONCIAR_SALES_CHANNEL_KEY` from the environment (or `.env.local`), proxies `/api/*` to Conciar with the credentials attached, serves the SPA with history fallback, and converts the payment provider's POST return into a GET redirect. Run it behind your own TLS-terminating reverse proxy (or any Node host) and set the env vars there. Because the key stays on the server, never move it to a `VITE_`-prefixed variable.
+`server.mjs` reads `CONCIAR_API_URL`, `CONCIAR_API_KEY`, and `CONCIAR_SALES_CHANNEL_KEY` from the environment (or `.env.local`), proxies the `/api` endpoints listed in `server-rules.mjs` to Conciar with the credentials attached (any other `/api` path gets a 404, in development too), serves the SPA with history fallback, and converts the payment provider's POST return into a GET redirect. Run it behind your own TLS-terminating reverse proxy (or any Node host) and set the env vars there. Deploy `server-rules.mjs` alongside `server.mjs` and `dist/`. Because the key stays on the server, never move it to a `VITE_`-prefixed variable.
 
 ## Rebrand
 
@@ -62,7 +64,7 @@ npm start          # serves ./dist + proxies /api with the secret injected serve
 
 ## Requirements
 
-Node ≥ 18.
+Node 22.13+, 24 or 26+.
 
 ## Other Conciar SDKs & libraries
 

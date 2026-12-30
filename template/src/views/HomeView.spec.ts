@@ -12,7 +12,7 @@ beforeEach(() => {
 
 const box = (id: string): SubscriptionBox => ({
   id, isSubscription: true, name: `Box ${id}`, tagline: '', description: '',
-  price: 10, frequency: 'monthly', image: '', highlights: [],
+  price: 10, billingCycle: { billing_cycle_unit: 'monthly' }, image: '', highlights: [],
 })
 
 describe('HomeView', () => {

@@ -81,7 +81,7 @@ describe('CartDrawer — items', () => {
   const productItem: Product = { id: 'p1', name: 'Product A', price: 20, image: '' }
   const subscriptionItem: SubscriptionBox = {
     id: 's1', isSubscription: true, name: 'Box', tagline: '', description: '',
-    price: 40, frequency: 'monthly', image: '', highlights: [],
+    price: 40, billingCycle: { billing_cycle_unit: 'monthly' }, image: '', highlights: [],
   }
 
   it('lists items with quantity, price and type badges', async () => {

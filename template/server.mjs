@@ -7,8 +7,9 @@
 // (Node built-ins only), so `npm run build && npm start` is genuinely shippable:
 //
 //   • serves the static build in ./dist (with SPA history fallback)
-//   • proxies /api/* to CONCIAR_API_URL, injecting X-Api-Key / X-Sales-Channel
-//     server-side — the secret key is never sent to the browser
+//   • proxies the /api endpoints listed in server-rules.mjs to CONCIAR_API_URL,
+//     injecting X-Api-Key / X-Sales-Channel server-side — the secret key is
+//     never sent to the browser, and any other /api path is refused
 //   • converts the Buckaroo POST payment-return into a GET redirect so the SPA
 //     can boot and read the status params from the URL
 //
@@ -20,6 +21,7 @@ import { request as httpsRequest } from 'node:https'
 import { existsSync, readFileSync, createReadStream, statSync } from 'node:fs'
 import { join, normalize, extname, dirname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { isApiRequest, isAllowedApiRequest, isPaymentReturn, redirectPaymentReturn } from './server-rules.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DIST = join(HERE, 'dist')
@@ -73,6 +75,11 @@ const MIME = {
 
 // ─── /api proxy: inject the secret key server-side, strip the /api prefix ────
 function proxyApi(req, res) {
+  if (!isAllowedApiRequest(req.method, req.url)) {
+    res.writeHead(404, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ error: 'Not found' }))
+    return
+  }
   if (!API_URL) {
     res.writeHead(502, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ error: 'CONCIAR_API_URL not configured' }))
@@ -104,6 +111,8 @@ function proxyApi(req, res) {
     },
   )
   upstream.on('error', err => {
+    // Already streaming a response: too late for a 502, so just cut it short.
+    if (res.headersSent) { res.destroy(); return }
     res.writeHead(502, { 'Content-Type': 'application/json' })
     res.end(JSON.stringify({ error: 'Upstream request failed', detail: String(err?.message ?? err) }))
   })
@@ -148,22 +157,11 @@ function serveStatic(req, res) {
 const server = createServer((req, res) => {
   const url = req.url || '/'
 
-  // Match the /api segment on a boundary so routes like /apidocs aren't proxied.
-  if (/^\/api(\/|\?|$)/.test(url)) return proxyApi(req, res)
+  if (isApiRequest(url)) return proxyApi(req, res)
 
   // PSP return: Buckaroo POSTs to the return URL. Convert to a GET redirect so
   // the SPA can load and the Vue route can read the status params.
-  if (req.method === 'POST') {
-    let body = ''
-    req.on('data', chunk => { body += chunk })
-    req.on('end', () => {
-      const qs = new URLSearchParams(body).toString()
-      const sep = url.includes('?') ? '&' : '?'
-      res.writeHead(302, { Location: qs ? `${url}${sep}${qs}` : url })
-      res.end()
-    })
-    return
-  }
+  if (req.method === 'POST' && isPaymentReturn(url)) return redirectPaymentReturn(req, res)
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405).end('Method not allowed')

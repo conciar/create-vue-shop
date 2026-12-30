@@ -1,4 +1,5 @@
 import type { ConciarPriceRule } from '@/api/conciar-types'
+import type { BillingCycle } from '@/utils/billing'
 
 export interface Product {
   id: string
@@ -19,7 +20,7 @@ export interface SubscriptionBox {
   description: string
   price: number
   originalPrice?: number
-  frequency: 'monthly' | 'quarterly'
+  billingCycle?: BillingCycle  // as the API sent it; see utils/billing.ts for labels
   image: string
   highlights: string[]
   popular?: boolean

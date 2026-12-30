@@ -4,6 +4,7 @@ import { mountWithPlugins } from '@/test-support/mount'
 import ProductCard from './ProductCard.vue'
 import { useCartStore } from '@/stores/cart'
 import { useCompareStore } from '@/stores/compare'
+import type { SubscriptionBox } from '@/types'
 import type { ConciarConnectProduct } from '@/api/conciar-types'
 
 const product = (over: Partial<ConciarConnectProduct> = {}): ConciarConnectProduct => ({
@@ -225,7 +226,7 @@ describe('ProductCard — fallbacks', () => {
     await wrapper.findAll('button').find(b => b.text() === 'Add to cart')!.trigger('click')
     expect(cart.items[0].price).toBe(0)
     expect(cart.items[0].product.image).toBe('')
-    expect((cart.items[0].product as never as { frequency: string }).frequency).toBe('quarterly')
+    expect((cart.items[0].product as SubscriptionBox).billingCycle?.billing_cycle_unit).toBe('quarterly')
   })
 
   it('shows the SKU when present', () => {

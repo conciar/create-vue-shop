@@ -396,7 +396,7 @@ describe('AccountSubscriptionDetailView — update payment method', () => {
     await wrapper.findAll('button').find(b => b.text().includes('iDEAL'))!.trigger('click')
     await wrapper.findAll('button').find(b => b.text().includes('Continue to Mollie'))!.trigger('click')
     await vi.waitFor(() => expect(window.location.href).toBe('https://pay.example.com/x'))
-    window.location = originalLocation
+    window.location = originalLocation as never
   })
 
   it('shows an empty-methods message when none are available', async () => {

@@ -45,7 +45,7 @@ describe('CartView — items', () => {
   const productItem: Product = { id: 'p1', name: 'Product A', price: 20, image: '' }
   const subscriptionItem: SubscriptionBox = {
     id: 's1', isSubscription: true, name: 'Box', tagline: '', description: '',
-    price: 40, frequency: 'monthly', image: '', highlights: [],
+    price: 40, billingCycle: { billing_cycle_unit: 'monthly' }, image: '', highlights: [],
   }
 
   it('lists items with quantity stepper and type badges', async () => {
@@ -248,7 +248,7 @@ describe('CartView — remaining branch coverage', () => {
     const cart = useCartStore()
     cart.add({
       id: 's1', isSubscription: true, name: 'Box', tagline: '', description: '',
-      price: 40, frequency: 'monthly', image: '', highlights: [],
+      price: 40, billingCycle: { billing_cycle_unit: 'monthly' }, image: '', highlights: [],
     } as SubscriptionBox, 'subscription') // no interval argument
     const wrapper = mountView()
     await vi.waitFor(() => expect(wrapper.text()).toContain('Box'))

@@ -389,26 +389,26 @@ function handleError(e: unknown) {
   const message = err?.body?.message?.toLowerCase() ?? ''
 
   if (status === 404) {
-    error.value = 'Your cart has expired. Please start a new order.'
+    error.value = t('checkout.errors.cartExpired')
     cart.clearToken()
     cart.clear()
   } else if (status === 422) {
     if (message.includes('no items') || err?.body?.errors?.items) {
       router.push('/cart')
     } else if (message.includes('out of stock') || message.includes('stock')) {
-      error.value = 'One or more items are out of stock. Please update your cart.'
+      error.value = t('checkout.errors.outOfStock')
     } else if (message.includes('shipping')) {
-      error.value = 'The selected shipping method is no longer available.'
+      error.value = t('checkout.errors.shippingUnavailable')
       selectedShippingMethod.value = null
       fetchShippingMethods()
     } else if (message.includes('payment')) {
-      error.value = 'The selected payment method is no longer available.'
+      error.value = t('checkout.errors.paymentUnavailable')
       selectedPaymentMethod.value = null
     } else if (message.includes('coupon') || message.includes('voucher') || message.includes('discount')) {
-      error.value = 'Your discount code is no longer valid and has been removed.'
+      error.value = t('checkout.errors.couponInvalid')
       cart.applyCoupons([])
     } else {
-      error.value = 'Please check your details and try again.'
+      error.value = t('checkout.errors.invalidDetails')
     }
   } else {
     // Show the API's own message when available — helpful for diagnosing 500s

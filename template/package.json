@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
@@ -18,28 +21,28 @@
   "dependencies": {
     "pinia": "^2.2.0",
     "vue": "^3.5.0",
-    "vue-i18n": "^9.14.5",
+    "vue-i18n": "^11.0.0",
     "vue-router": "^4.4.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@tsconfig/node22": "^22.0.0",
     "@types/node": "^22.0.0",
-    "@vitejs/plugin-vue": "^5.1.0",
-    "@vitest/coverage-v8": "^2.1.9",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
     "@vue/eslint-config-prettier": "^10.0.0",
     "@vue/eslint-config-typescript": "^14.0.0",
     "@vue/test-utils": "^2.4.6",
     "@vue/tsconfig": "^0.5.1",
-    "eslint": "^9.0.0",
-    "eslint-plugin-vue": "^9.27.0",
-    "jsdom": "^25.0.0",
-    "npm-run-all2": "^7.0.0",
+    "eslint": "^10.0.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "jsdom": "^29.0.0",
+    "npm-run-all2": "^8.0.0",
     "prettier": "^3.3.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "~5.5.0",
-    "vite": "^5.4.0",
-    "vitest": "^2.1.0",
-    "vue-tsc": "^2.1.0"
+    "typescript": "~5.9.0",
+    "vite": "^8.0.0",
+    "vitest": "^5.0.0",
+    "vue-tsc": "^3.0.0"
   }
 }

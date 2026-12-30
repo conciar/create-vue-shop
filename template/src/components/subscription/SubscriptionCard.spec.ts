@@ -12,7 +12,7 @@ const box = (over: Partial<SubscriptionBox> = {}): SubscriptionBox => ({
   tagline: 'Everything you need',
   description: 'A monthly plan.',
   price: 59,
-  frequency: 'monthly',
+  billingCycle: { billing_cycle_unit: 'monthly' },
   image: 'https://example.com/img.jpg',
   highlights: ['3 items/month', 'Free delivery'],
   ...over,
@@ -62,11 +62,23 @@ describe('SubscriptionCard', () => {
     expect(cart.items[0].type).toBe('subscription')
   })
 
-  it('shows "per month" vs "per quarter" based on frequency', () => {
-    const monthly = mountWithPlugins(SubscriptionCard, { props: { box: box({ frequency: 'monthly' }) } })
-    expect(monthly.text()).toContain('per month')
+  it.each([
+    [{ billing_cycle_unit: 'weekly' }, 'Weekly'],
+    [{ billing_cycle_unit: 'four_weekly' }, 'Every 4 weeks'],
+    [{ billing_cycle_unit: 'monthly' }, 'Monthly'],
+    [{ billing_cycle_unit: 'monthly', billing_cycle_interval: 2 }, 'Every 2 months'],
+    [{ billing_cycle_unit: 'quarterly' }, 'Quarterly'],
+    [{ billing_cycle_unit: 'yearly' }, 'Yearly'],
+  ])('labels %o as "%s", on the card and in the cart', async (billingCycle, label) => {
+    const wrapper = mountWithPlugins(SubscriptionCard, { props: { box: box({ billingCycle }) } })
+    expect(wrapper.get('[data-test="billing-cycle"]').text()).toBe(label)
 
-    const quarterly = mountWithPlugins(SubscriptionCard, { props: { box: box({ frequency: 'quarterly' }) } })
-    expect(quarterly.text()).toContain('per quarter')
+    await wrapper.get('button').trigger('click')
+    expect(useCartStore().items[0].interval).toBe(label)
+  })
+
+  it('shows no billing period for a one-off box', () => {
+    const wrapper = mountWithPlugins(SubscriptionCard, { props: { box: box({ isSubscription: false }) } })
+    expect(wrapper.find('[data-test="billing-cycle"]').exists()).toBe(false)
   })
 })

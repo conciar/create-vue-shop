@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useCountriesStore, formatCountryName } from '@/stores/countries'
 import type { ConciarCountry } from '@/api/conciar-types'
 
@@ -13,6 +14,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string]
 }>()
 
+const { t } = useI18n()
 const countriesStore = useCountriesStore()
 
 onMounted(() => {
@@ -159,7 +161,7 @@ function onClickOutside(e: MouseEvent) {
             ref="searchRef"
             v-model="searchQuery"
             type="text"
-            placeholder="Search country…"
+            :placeholder="t('phone.searchCountry')"
             class="w-full text-xs px-3 py-2 border border-black/15 rounded-lg focus:outline-none focus:border-charcoal bg-white"
           />
         </div>
@@ -179,7 +181,7 @@ function onClickOutside(e: MouseEvent) {
             <span class="text-xs text-gray-400 font-mono shrink-0">{{ dialCode(country) }}</span>
           </button>
           <p v-if="filteredCountries.length === 0" class="px-3 py-4 text-xs text-gray-400 text-center">
-            No countries found
+            {{ t('phone.noCountries') }}
           </p>
         </div>
       </div>

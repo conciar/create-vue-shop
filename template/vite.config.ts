@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { isApiRequest, isAllowedApiRequest, isPaymentReturn, redirectPaymentReturn } from './server-rules.mjs'
 
 export default defineConfig(({ mode }) => {
   // loadEnv with '' prefix loads ALL vars — including non-VITE_ ones.
@@ -12,23 +13,23 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       tailwindcss(),
-      // PSP return handler: Buckaroo POSTs to the return URL after payment.
-      // This middleware converts the POST body to a GET redirect so the SPA
-      // can load and the Vue route can read the status params from the URL.
+      // Apply the same rules as the production server (see server-rules.mjs):
+      // only listed /api endpoints are proxied, and a payment provider's POST
+      // return becomes a GET redirect so the SPA can read the status params.
       {
-        name: 'psp-post-to-get',
+        name: 'server-rules',
         configureServer(server) {
           server.middlewares.use((req, res, next) => {
-            if (req.method !== 'POST' || req.url?.startsWith('/api')) return next()
-            let body = ''
-            req.on('data', chunk => { body += chunk.toString() })
-            req.on('end', () => {
-              const qs = new URLSearchParams(body).toString()
-              const sep = req.url!.includes('?') ? '&' : '?'
-              const location = qs ? `${req.url}${sep}${qs}` : req.url!
-              res.writeHead(302, { Location: location })
-              res.end()
-            })
+            const url = req.url ?? '/'
+            const method = req.method ?? 'GET'
+            if (isApiRequest(url) && !isAllowedApiRequest(method, url)) {
+              server.config.logger.warn(`Blocked ${method} ${url} — add it to API_ROUTES in server-rules.mjs to allow it.`)
+              res.writeHead(404, { 'Content-Type': 'application/json' })
+              res.end(JSON.stringify({ error: 'Not found' }))
+              return
+            }
+            if (method === 'POST' && isPaymentReturn(url)) return redirectPaymentReturn(req, res)
+            next()
           })
         },
       },

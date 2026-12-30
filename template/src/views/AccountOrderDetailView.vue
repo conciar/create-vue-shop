@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useCustomerStore } from '@/stores/customer'
 import { conciarApi } from '@/api/conciar'
 import type {
@@ -9,6 +10,7 @@ import type {
   ConciarCustomerCreditNoteLine,
 } from '@/api/conciar-types'
 
+const { t, locale } = useI18n()
 const route    = useRoute()
 const router   = useRouter()
 const customer = useCustomerStore()
@@ -65,7 +67,7 @@ function formatCountryName(name: string) {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('nl-NL', {
+  return new Date(iso).toLocaleDateString(locale.value, {
     day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
   })
 }
@@ -79,7 +81,7 @@ function formatDate(iso: string) {
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3.5 h-3.5">
           <path fill-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd"/>
         </svg>
-        Mijn bestellingen
+        {{ t('account.orders.title') }}
       </RouterLink>
 
       <!-- Skeleton -->
@@ -92,8 +94,8 @@ function formatDate(iso: string) {
 
       <!-- Error -->
       <div v-else-if="error" class="text-center py-16">
-        <p class="font-mono text-gray-400 mb-3">Bestelling niet gevonden.</p>
-        <RouterLink :to="{ name: 'orders' }" class="text-sm font-mono text-primary hover:underline">Terug naar bestellingen</RouterLink>
+        <p class="font-mono text-gray-400 mb-3">{{ t('account.order.notFound') }}</p>
+        <RouterLink :to="{ name: 'orders' }" class="text-sm font-mono text-primary hover:underline">{{ t('account.order.back') }}</RouterLink>
       </div>
 
       <!-- Detail -->
@@ -131,14 +133,14 @@ function formatDate(iso: string) {
         <!-- Totals -->
         <div class="border-t border-black/8 px-6 py-5 flex flex-col gap-2.5 text-sm">
           <div v-if="subtotalDisplay" class="flex justify-between text-gray-500">
-            <span>Subtotaal</span>
+            <span>{{ t('account.order.subtotal') }}</span>
             <span class="font-mono">{{ subtotalDisplay }}</span>
           </div>
 
           <div v-if="shippingLine" class="flex justify-between text-gray-500">
             <span>{{ shippingLine.name }}</span>
             <span class="font-mono" :class="shippingLine.prices[0]?.amount === '0.00' ? 'text-green-600' : ''">
-              {{ shippingLine.prices[0]?.amount === '0.00' ? 'Gratis' : shippingLine.prices[0]?.display_price ?? '–' }}
+              {{ shippingLine.prices[0]?.amount === '0.00' ? t('account.order.free') : shippingLine.prices[0]?.display_price ?? '–' }}
             </span>
           </div>
 
@@ -148,14 +150,14 @@ function formatDate(iso: string) {
           </div>
 
           <div v-if="totalDisplay" class="flex justify-between font-mono font-semibold text-base pt-3 border-t border-black/8 mt-1">
-            <span>Totaal</span>
+            <span>{{ t('account.order.total') }}</span>
             <span>{{ totalDisplay }}</span>
           </div>
         </div>
 
         <!-- Customer notes -->
         <div v-if="order.customer_notes" class="border-t border-black/8 px-6 py-4">
-          <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1">Opmerking</p>
+          <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-1">{{ t('account.order.note') }}</p>
           <p class="text-sm text-gray-600">{{ order.customer_notes }}</p>
         </div>
 
@@ -164,7 +166,7 @@ function formatDate(iso: string) {
 
           <!-- Shipping address -->
           <div v-if="order.address" class="px-6 py-5">
-            <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">Bezorgadres</p>
+            <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">{{ t('account.order.deliveryAddress') }}</p>
             <div class="text-sm text-gray-700 leading-relaxed space-y-0.5">
               <p v-if="order.address.street">
                 {{ order.address.street }} {{ order.address.house_number }}
@@ -181,7 +183,7 @@ function formatDate(iso: string) {
             v-if="order.billing_address && (order.billing_address.street !== order.address?.street || order.billing_address.city !== order.address?.city)"
             class="px-6 py-5 border-t sm:border-t-0 sm:border-l border-black/8 col-span-2 sm:col-span-1"
           >
-            <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">Factuuradres</p>
+            <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">{{ t('account.order.billingAddress') }}</p>
             <div class="text-sm text-gray-700 leading-relaxed space-y-0.5">
               <p v-if="order.billing_address.street">
                 {{ order.billing_address.street }} {{ order.billing_address.house_number }}
@@ -195,7 +197,7 @@ function formatDate(iso: string) {
 
           <!-- Payment -->
           <div v-if="transaction" class="px-6 py-5">
-            <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">Betaling</p>
+            <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-3">{{ t('account.order.payment') }}</p>
             <div class="flex items-center gap-3 mb-3">
               <img
                 v-if="transaction.payment_method?.logo"
@@ -217,7 +219,7 @@ function formatDate(iso: string) {
               <span class="font-mono text-sm font-semibold">€ {{ parseFloat(transaction.amount).toFixed(2).replace('.', ',') }}</span>
             </div>
             <p v-if="transaction.paid_at" class="font-mono text-xs text-gray-400 mt-2">
-              Betaald op {{ formatDate(transaction.paid_at) }}
+              {{ t('account.order.paidOn', { date: formatDate(transaction.paid_at) }) }}
             </p>
           </div>
 
@@ -225,13 +227,13 @@ function formatDate(iso: string) {
 
         <!-- Refunds / credit notes -->
         <div v-if="creditNotes.length" class="border-t border-black/8 px-6 py-5">
-          <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-4">Terugbetalingen</p>
+          <p class="font-mono text-xs text-gray-400 uppercase tracking-wider mb-4">{{ t('account.order.refunds') }}</p>
 
           <div v-for="cn in creditNotes" :key="cn.id" class="mb-5 last:mb-0">
             <div class="flex items-center justify-between gap-2 mb-1">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border border-green-600/30 text-green-700 bg-green-600/10 shrink-0">
-                  Terugbetaald
+                  {{ t('account.order.refunded') }}
                 </span>
                 <span class="font-mono text-xs text-gray-400 truncate">{{ cn.reference }}</span>
               </div>

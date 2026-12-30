@@ -13,8 +13,11 @@
     "!template/dist",
     "README.md"
   ],
+  "scripts": {
+    "test": "node --test test/cli.test.mjs"
+  },
   "engines": {
-    "node": ">=18"
+    "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "publishConfig": {
     "access": "public"

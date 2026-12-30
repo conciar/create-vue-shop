@@ -42,11 +42,18 @@ variable.
 | `npm run lint` | ESLint with `--fix` |
 | `npm run format` | Prettier over `src/` |
 
+## Calling more of the API
+
+The proxy attaches your secret key, so it forwards only the endpoints listed in
+`server-rules.mjs`; anything else gets a 404, in development and production
+alike. When you call a new endpoint from `src/api/conciar.ts`, add it to
+`API_ROUTES` there, and only if it is safe for any visitor to call.
+
 ## Making it yours
 
 - **Colour** — change `--color-primary` (and `-dark`/`-light`) in `src/assets/main.css`; it flows through every `*-primary` utility.
 - **Fonts** — also in `src/assets/main.css`.
-- **Copy** — `src/locales/*.ts`, with `en` / `nl` / `fr` / `de` in parity. Delete the locales you don't need from `src/i18n.ts`.
+- **Copy** — `src/locales/*.ts`, with `en` / `nl` / `fr` / `de` in parity. Visitors start in their browser's language, else English. Remove languages you don't need from `src/i18n.ts` and `src/utils/locale.ts`.
 - **Product images** — `src/utils/images.ts` is the single place that decides what a product's picture is. Point it at placeholder artwork if your catalogue has no uploads yet.
 - **Billing wording** — `src/utils/billing.ts` renders every "Monthly" / "Every 3 months" label from the `billing.*` locale keys.
 
@@ -71,6 +78,7 @@ npm start
 
 `server.mjs` reads `CONCIAR_API_URL`, `CONCIAR_API_KEY`, and
 `CONCIAR_SALES_CHANNEL_KEY` from the environment (or `.env.local`), proxies
-`/api/*` to Conciar with the credentials attached, serves the SPA with history
+`/api` to Conciar with the credentials attached, serves the SPA with history
 fallback, and converts the payment provider's POST return into a GET redirect.
+Deploy `server.mjs`, `server-rules.mjs` and `dist/` together.
 Run it behind your own TLS-terminating reverse proxy, or any Node host.

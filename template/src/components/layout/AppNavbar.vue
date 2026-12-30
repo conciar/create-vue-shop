@@ -4,7 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
 import { useCustomerStore } from '@/stores/customer'
-import { LOCALES } from '@/i18n'
+import { LOCALES } from '@/utils/locale'
 import { SHOP_NAME } from '@/config'
 
 const cart        = useCartStore()
@@ -23,9 +23,9 @@ const userMenuOpen = ref(false)
 const langOpen = ref(false)
 
 const announcements = [
-  { icon: '🚚', text: 'Fast, tracked delivery on every order' },
-  { icon: '↩', text: 'Free, easy returns' },
-  { icon: '🔒', text: 'Secure checkout' },
+  { icon: '🚚', key: 'nav.announcements.delivery' },
+  { icon: '↩', key: 'nav.announcements.returns' },
+  { icon: '🔒', key: 'nav.announcements.secure' },
 ]
 const announcementIndex = ref(0)
 let announcementTimer: ReturnType<typeof setInterval>
@@ -60,7 +60,7 @@ function setLocale(code: string) {
       <Transition name="announce" mode="out-in">
         <span :key="announcementIndex" class="flex items-center gap-2">
           <span>{{ announcements[announcementIndex].icon }}</span>
-          {{ announcements[announcementIndex].text }}
+          {{ t(announcements[announcementIndex].key) }}
         </span>
       </Transition>
     </div>
@@ -120,7 +120,7 @@ function setLocale(code: string) {
         <button
           @click="cart.isOpen = true"
           class="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
-          aria-label="Open cart"
+          :aria-label="t('nav.openCart')"
         >
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" class="w-5 h-5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
@@ -256,7 +256,7 @@ function setLocale(code: string) {
 
       <!-- Language switcher (mobile) -->
       <div class="border-t border-black/6 pt-3 mt-1">
-        <p class="text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">Language</p>
+        <p class="text-xs font-mono text-gray-400 uppercase tracking-widest mb-2">{{ t('nav.language') }}</p>
         <div class="flex gap-2 flex-wrap">
           <button
             v-for="loc in LOCALES"

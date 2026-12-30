@@ -1,11 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { useCartStore } from '@/stores/cart'
+import { cycleLabel } from '@/utils/billing'
 import { productSlug } from '@/utils/slug'
 import type { SubscriptionBox } from '@/types'
 
-defineProps<{ box: SubscriptionBox }>()
+const props = defineProps<{ box: SubscriptionBox }>()
+const { t, te } = useI18n()
 const cart = useCartStore()
+
+const intervalLabel = computed(() =>
+  props.box.isSubscription && props.box.billingCycle ? cycleLabel(props.box.billingCycle, t, te) : undefined,
+)
+
+function addToCart() {
+  cart.add(props.box, props.box.isSubscription ? 'subscription' : 'product', intervalLabel.value)
+}
 </script>
 
 <template>
@@ -19,15 +31,15 @@ const cart = useCartStore()
   >
     <!-- Popular badge -->
     <div v-if="box.popular" class="absolute top-4 right-4 z-10 bg-primary text-white text-xs font-mono font-semibold px-3 py-1 rounded-full">
-      Most popular
+      {{ t('product.mostPopular') }}
     </div>
 
     <!-- Image -->
     <div class="relative overflow-hidden bg-cream h-52">
       <img :src="box.image" :alt="box.name" class="w-full h-full object-cover" loading="lazy" />
       <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-      <div v-if="box.isSubscription" class="absolute bottom-4 left-5">
-        <span class="font-mono text-xs text-white/80 uppercase tracking-widest">{{ box.frequency }}</span>
+      <div v-if="intervalLabel" class="absolute bottom-4 left-5">
+        <span class="font-mono text-xs text-white/80 uppercase tracking-widest">{{ intervalLabel }}</span>
       </div>
     </div>
 
@@ -57,10 +69,10 @@ const cart = useCartStore()
         <div>
           <span class="font-mono text-2xl font-semibold">€{{ box.price.toFixed(2) }}</span>
           <span v-if="box.originalPrice" class="text-sm text-gray-400 line-through ml-2">€{{ box.originalPrice.toFixed(2) }}</span>
-          <p v-if="box.isSubscription" class="text-xs text-gray-400 mt-0.5">per {{ box.frequency === 'monthly' ? 'month' : 'quarter' }}</p>
+          <p v-if="intervalLabel" data-test="billing-cycle" class="text-xs text-gray-400 mt-0.5">{{ intervalLabel }}</p>
         </div>
         <button
-          @click="cart.add(box, box.isSubscription ? 'subscription' : 'product')"
+          @click="addToCart"
           :class="[
             'text-sm font-medium px-5 py-2.5 rounded-xl transition-colors',
             box.popular
@@ -68,7 +80,7 @@ const cart = useCartStore()
               : 'bg-charcoal text-white hover:bg-primary'
           ]"
         >
-          {{ box.isSubscription ? 'Subscribe' : 'Add to cart' }}
+          {{ box.isSubscription ? t('product.subscribe') : t('product.addToCart') }}
         </button>
       </div>
     </div>

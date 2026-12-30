@@ -1,7 +1,9 @@
 import { reactive } from 'vue'
-import type { SubscriptionBox, Order } from '@/types'
+import type { SubscriptionBox } from '@/types'
 import type { ConciarProduct, ConciarPaginated, ConciarResponse, ConciarPaymentMethod, ConciarShippingMethod, ConciarCartShippingMethod, ConciarCartPaymentMethod, ConciarPickupLocation, ConciarDeliveryOption, ConciarDiscount, ConciarCartSyncRequest, ConciarCartData, ConciarCartInitData, ConciarCartGetResponse, OtpIdentifierType, OtpVerifyResponse, ConciarCountry, ConciarStoreConfig, ConciarConnectProduct, ConciarConnectProductsData, ConciarFilter, ConciarProductListParams, ConciarOrderCreateParams, ConciarOrderAddress, ConciarOrderCreateResponse, ConciarCheckoutCheckResponse, ConciarOrderStatus, ConciarPaymentStatus, ConciarCustomerOrdersData, ConciarCustomerOrderDetail, ConciarCustomerSubscription, ConciarMandatePaymentMethod, ConciarSwapOptions, ConciarCategoryTree } from './conciar-types'
-import { mockSubscriptions, mockOrders, mockProducts, mockCategories } from './mock'
+import { toBillingCycle } from '@/utils/billing'
+import { detectLocale } from '@/utils/locale'
+import { mockSubscriptions, mockProducts, mockCategories } from './mock'
 
 const useMock = !import.meta.env.VITE_CONCIAR_API_URL
 
@@ -64,7 +66,7 @@ async function request<T>(path: string, options: RequestInit = {}, authToken?: s
   // Falls back to the logged-in customer's OTP token when no explicit token is
   // passed. Most authed calls pass their token explicitly (see customer.ts).
   const token = authToken ?? localStorage.getItem('customer_token')
-  const locale = localStorage.getItem('locale') ?? 'nl'
+  const locale = detectLocale()
 
   const res = await fetch(`/api${path}`, {
     ...options,
@@ -100,11 +102,6 @@ async function request<T>(path: string, options: RequestInit = {}, authToken?: s
 
 // ─── Mappers ─────────────────────────────────────────────────────────────────
 
-function mapBillingCycle(unit: string): 'monthly' | 'quarterly' {
-  if (unit === 'quarterly') return 'quarterly'
-  return 'monthly' // four_weekly, monthly, weekly all treated as monthly
-}
-
 export function mapProduct(p: ConciarProduct): SubscriptionBox {
   const name = (p.resolved_info ?? p.default_info).name
   const activeVariant = p.variants?.find(v => v.active)
@@ -131,9 +128,7 @@ export function mapProduct(p: ConciarProduct): SubscriptionBox {
     description: (p.resolved_info ?? p.default_info).description ?? '',
     price,
     originalPrice,
-    frequency: p.subscription_detail
-      ? mapBillingCycle(p.subscription_detail.billing_cycle_unit)
-      : 'monthly',
+    billingCycle: toBillingCycle(p.subscription_detail),
     minimumCommitmentCycles: p.subscription_detail?.minimum_commitment_cycles ?? null,
     renewCommitmentOnCycle: p.subscription_detail?.renew_commitment_on_cycle ?? null,
     image: '',
@@ -424,20 +419,6 @@ export const conciarApi = {
   },
 
   orders: {
-    list(): Promise<Order[]> {
-      if (useMock) return Promise.resolve(mockOrders)
-      return request<Order[]>('/connect/v1/orders')
-    },
-
-    get(id: string): Promise<Order> {
-      if (useMock) {
-        const order = mockOrders.find((o) => o.id === id)
-        if (!order) return Promise.reject(new Error('Not found'))
-        return Promise.resolve(order)
-      }
-      return request<Order>(`/connect/v1/orders/${id}`)
-    },
-
     async getStatus(reference: string): Promise<ConciarOrderStatus> {
       if (useMock) {
         return { reference, status: { name: 'paid' }, payment_status: { name: 'paid' }, total: null, currency: null }

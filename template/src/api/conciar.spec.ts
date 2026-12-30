@@ -84,13 +84,13 @@ describe('mapProduct — compare price → originalPrice', () => {
 })
 
 describe('mapProduct — subscription frequency + misc', () => {
-  it('maps a quarterly billing cycle, and everything else to monthly', () => {
-    expect(mapProduct(product({ subscription_detail: { billing_cycle_unit: 'quarterly' } })).frequency).toBe('quarterly')
-    expect(mapProduct(product({ subscription_detail: { billing_cycle_unit: 'four_weekly' } })).frequency).toBe('monthly')
+  it.each(['weekly', 'four_weekly', 'quarterly', 'yearly'])('keeps a %s billing cycle as it is', unit => {
+    const detail = { billing_cycle_unit: unit, billing_cycle_interval: 2 }
+    expect(mapProduct(product({ subscription_detail: detail })).billingCycle).toEqual(detail)
   })
 
-  it('defaults frequency to monthly when not a subscription', () => {
-    expect(mapProduct(product()).frequency).toBe('monthly')
+  it('has no billing cycle when not a subscription', () => {
+    expect(mapProduct(product()).billingCycle).toBeUndefined()
   })
 
   it('passes through id and isSubscription', () => {
@@ -171,15 +171,6 @@ describe('conciarApi — mock mode (VITE_CONCIAR_API_URL unset)', () => {
     expect(await conciarApi.cart.shippingMethods('tok', { country_code: 'NL' })).toEqual([])
     expect(await conciarApi.cart.paymentMethods('tok', { shipping_method_id: 1, country_id: 1 })).toEqual([])
     expect(await conciarApi.cart.checkoutCheck('tok')).toEqual({ can_proceed: true, issues: [], has_changes: false, warnings: [] })
-  })
-
-  it('orders.list/get return the mock orders, and get rejects when missing', async () => {
-    const orders = await conciarApi.orders.list()
-    expect(Array.isArray(orders)).toBe(true)
-    if (orders.length) {
-      expect((await conciarApi.orders.get(orders[0].id)).id).toBe(orders[0].id)
-    }
-    await expect(conciarApi.orders.get('missing')).rejects.toThrow('Not found')
   })
 
   it('orders.getStatus and getStatusByTransaction return mock statuses', async () => {
@@ -264,14 +255,14 @@ describe('conciarApi — request() (always hits fetch, mock or not)', () => {
     }))
   })
 
-  it('defaults the locale header to "nl" and omits Authorization when logged out', async () => {
+  it('defaults the locale header to the browser language and omits Authorization when logged out', async () => {
     const fetchMock = fetchOk({ expires_in: '5m' })
     vi.stubGlobal('fetch', fetchMock)
 
     await conciarApi.auth.requestOtp('user@example.com', 'email')
 
     const [, options] = fetchMock.mock.calls[0]
-    expect(options.headers['Accept-Language']).toBe('nl')
+    expect(options.headers['Accept-Language']).toBe('en')
     expect(options.headers.Authorization).toBeUndefined()
   })
 
@@ -430,14 +421,8 @@ describe('conciarApi — live mode (VITE_CONCIAR_API_URL set)', () => {
     expect(await liveApi.shipping.deliveryOptions({ country_code: 'NL', postal_code: '1000AA', house_number: '1' })).toEqual([{ date: '2026-01-01' }])
   })
 
-  it('hits the real endpoint for orders.list/get/getStatus/getStatusByTransaction', async () => {
+  it('hits the real endpoint for orders.getStatus/getStatusByTransaction', async () => {
     const liveApi = await loadLiveApi()
-    vi.stubGlobal('fetch', fetchOk([{ id: '1' }]))
-    expect(await liveApi.orders.list()).toEqual([{ id: '1' }])
-
-    vi.stubGlobal('fetch', fetchOk({ id: '1' }))
-    expect(await liveApi.orders.get('1')).toEqual({ id: '1' })
-
     vi.stubGlobal('fetch', fetchOk({ order: { reference: 'ORD-1' } }))
     expect((await liveApi.orders.getStatus('ORD-1')).reference).toBe('ORD-1')
 
@@ -500,5 +485,50 @@ describe('conciarApi — live mode (VITE_CONCIAR_API_URL set)', () => {
 
     vi.stubGlobal('fetch', fetchOk({ subscription: { id: 1 } }))
     await liveApi.customerSubscriptions.updateShipping('tok', 1, { shipping_method_id: 1, shipping_address: {} as never })
+  })
+
+  it('sends every product filter as a query parameter', async () => {
+    const liveApi = await loadLiveApi()
+    const fetchMock = fetchOk({ data: { data: [] }, filters: [] })
+    vi.stubGlobal('fetch', fetchMock)
+    const params = {
+      q: 'red', type: 'physical', category: 4, price_min: 0, price_max: 50, per_page: 12, page: 2,
+      subscription: false, properties: { colour: ['red', 'blue'], size: 'L' },
+    }
+    await liveApi.connect.products.list(params as never)
+    await liveApi.connect.products.filters({ subscription: true })
+
+    const url = new URL(fetchMock.mock.calls[0][0], 'https://shop.test')
+    expect(url.pathname).toBe('/api/store/products')
+    expect([...url.searchParams]).toEqual([
+      ['q', 'red'], ['type', 'physical'], ['category', '4'], ['price_min', '0'], ['price_max', '50'],
+      ['per_page', '12'], ['page', '2'], ['subscription', '0'],
+      ['property[colour]', 'red'], ['property[colour]', 'blue'], ['property[size]', 'L'],
+    ])
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/store/products/filters?subscription=1')
+  })
+
+  it('leaves the query string off when there is nothing to filter on', async () => {
+    const liveApi = await loadLiveApi()
+    const fetchMock = fetchOk({ data: { data: [] }, filters: [] })
+    vi.stubGlobal('fetch', fetchMock)
+    await liveApi.connect.products.list({ page: 1 })
+    await liveApi.connect.products.filters()
+    await liveApi.products.list({ type: 'physical', subscription: true })
+    await liveApi.products.list()
+    expect(fetchMock.mock.calls.map(call => call[0])).toEqual([
+      '/api/store/products', '/api/store/products/filters',
+      '/api/store/products?type=physical&subscription=1', '/api/store/products',
+    ])
+  })
+})
+
+describe('mock product listing', () => {
+  it('filters by text, price and purchase type, and pages the result', async () => {
+    const { list } = conciarApi.connect.products
+    expect((await list({ q: 'PRODUCT 2' })).data).toHaveLength(1)
+    expect((await list({ price_min: 50, price_max: 100 })).data.map(p => p.converted_retail_price?.amount)).toEqual([79])
+    expect((await list({ subscription: true })).data).toEqual([])
+    expect(await list({ per_page: 3, page: 2 })).toMatchObject({ current_page: 2, last_page: 2, total: 4 })
   })
 })

@@ -167,13 +167,14 @@ describe('ProductDetailView — subscriptions', () => {
       subscription_detail: {
         billing_cycle_unit: 'monthly', auto_renew: true, trial_period_days: 14,
         cancellation_notice_days: 7, allow_one_time_purchase: true, max_subscribers: 100,
-        minimum_commitment_cycles: 3, renew_commitment_on_cycle: 3,
+        minimum_commitment_cycles: 3, renew_commitment_on_cycle: true,
       } as never,
     }))
     const { wrapper } = await mountAt()
     await vi.waitFor(() => expect(wrapper.text()).toContain('Subscription details'))
     expect(wrapper.text()).toContain('Monthly')
     expect(wrapper.text()).toContain('14 days')
+    expect(wrapper.text()).toContain('Every 3 cycles')
     expect(wrapper.text()).toContain('Available')
   })
 
@@ -297,7 +298,7 @@ describe('ProductDetailView — additional branch coverage', () => {
     expect(wrapper.get('.hidden.lg\\:block').text()).toContain('–')
   })
 
-  it('renders a non-percentage tax component without a rate suffix, and falls back to "btw" with no components', async () => {
+  it('renders a non-percentage tax component without a rate suffix, and falls back to "tax" with no components', async () => {
     vi.spyOn(conciarApi.products, 'getDetail').mockResolvedValue(product({
       tax: { net: 16, tax_total: 4, gross: 20, currency: {}, components: [{ name: 'Fixed fee', type: 'fixed_per_unit', rate: 0, amount: 4 }] },
     } as never))
@@ -309,7 +310,7 @@ describe('ProductDetailView — additional branch coverage', () => {
       tax: { net: 16, tax_total: 4, gross: 20, currency: {}, components: [] },
     } as never))
     const { wrapper: wrapper2 } = await mountAt('2')
-    await vi.waitFor(() => expect(wrapper2.text()).toContain('Incl. btw'))
+    await vi.waitFor(() => expect(wrapper2.text()).toContain('Incl. tax'))
   })
 
   it('hides the properties list when only hidden keys or empty values are present', async () => {

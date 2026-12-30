@@ -6,7 +6,7 @@ import { useCustomerStore } from '@/stores/customer'
 import { conciarApi } from '@/api/conciar'
 import type { ConciarCustomerOrder, ConciarCustomerOrdersData, ConciarCustomerOrderLine } from '@/api/conciar-types'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router   = useRouter()
 const customer = useCustomerStore()
 
@@ -41,7 +41,7 @@ function productLines(order: ConciarCustomerOrder): ConciarCustomerOrderLine[] {
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 </script>
 

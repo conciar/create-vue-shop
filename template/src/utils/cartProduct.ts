@@ -1,3 +1,4 @@
+import { toBillingCycle } from '@/utils/billing'
 import { productImage } from '@/utils/images'
 import type { ConciarConnectProduct } from '@/api/conciar-types'
 import type { Product, SubscriptionBox } from '@/types'
@@ -27,7 +28,7 @@ export function toCartProduct(product: ConciarConnectProduct): Product | Subscri
     isSubscription: true,
     tagline: '',
     description: product.resolved_info?.description ?? '',
-    frequency: detail?.billing_cycle_unit === 'quarterly' ? 'quarterly' : 'monthly',
+    billingCycle: toBillingCycle(detail),
     highlights: [],
     minimumCommitmentCycles: detail?.minimum_commitment_cycles ?? null,
     renewCommitmentOnCycle: detail?.renew_commitment_on_cycle ?? null,

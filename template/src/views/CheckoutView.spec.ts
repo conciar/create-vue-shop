@@ -37,7 +37,7 @@ function testRouter() {
 const productItem: Product = { id: 'p1', name: 'Product A', price: 20, image: '' }
 const subscriptionItem: SubscriptionBox = {
   id: 's1', isSubscription: true, name: 'Box', tagline: '', description: '',
-  price: 40, frequency: 'monthly', image: '', highlights: [], minimumCommitmentCycles: 3, renewCommitmentOnCycle: true,
+  price: 40, billingCycle: { billing_cycle_unit: 'monthly' }, image: '', highlights: [], minimumCommitmentCycles: 3, renewCommitmentOnCycle: true,
 }
 
 const shippingMethod = (over: Partial<ConciarCartShippingMethod> = {}): ConciarCartShippingMethod => ({
@@ -418,7 +418,7 @@ describe('CheckoutView — submit flow', () => {
     await wrapper.get('form').trigger('submit')
     await vi.waitFor(() => expect(window.location.href).toBe('https://pay.example.com/x'))
     expect(sessionStorage.getItem('pending_transaction_key')).toBe('txn-1')
-    window.location = originalLocation
+    window.location = originalLocation as never
   })
 })
 

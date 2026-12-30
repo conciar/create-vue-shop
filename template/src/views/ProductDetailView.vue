@@ -151,7 +151,7 @@ function addOneTime() {
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-3.5 h-3.5">
           <path fill-rule="evenodd" d="M9.78 4.22a.75.75 0 0 1 0 1.06L7.06 8l2.72 2.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l3.25-3.25a.75.75 0 0 1 1.06 0Z" clip-rule="evenodd" />
         </svg>
-        Back to products
+        {{ t('product.back') }}
       </RouterLink>
     </div>
 
@@ -185,7 +185,7 @@ function addOneTime() {
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M9 3v3.5c0 .5-.2 1-.5 1.4L6 11v9a1 1 0 001 1h10a1 1 0 001-1v-9l-2.5-3.1c-.3-.4-.5-.9-.5-1.4V3M9 3h6" />
             </svg>
             <div v-if="effOutOfStock" class="absolute inset-0 bg-white/70 flex items-center justify-center">
-              <span class="font-mono text-sm font-semibold text-gray-500 border border-black/10 bg-white px-4 py-2 rounded-full">Out of stock</span>
+              <span class="font-mono text-sm font-semibold text-gray-500 border border-black/10 bg-white px-4 py-2 rounded-full">{{ t('product.outOfStock') }}</span>
             </div>
           </div>
 
@@ -208,7 +208,7 @@ function addOneTime() {
             <!-- Tax breakdown (decomposed out of the gross price) -->
             <div v-if="tax && tax.tax_total > 0" class="-mt-1 mb-4 border-t border-black/6 pt-3 flex flex-col gap-1 text-xs font-mono">
               <div class="flex justify-between text-gray-400">
-                <span>Excl. btw</span>
+                <span>{{ t('product.exclTax') }}</span>
                 <span>{{ formatMoney(tax.net, tax.currency) }}</span>
               </div>
               <div v-for="(c, i) in tax.components" :key="i" class="flex justify-between text-gray-400">
@@ -216,7 +216,7 @@ function addOneTime() {
                 <span>{{ formatMoney(c.amount, tax.currency) }}</span>
               </div>
               <div class="flex justify-between text-gray-500 font-medium">
-                <span>Incl. {{ tax.components.map(c => c.name).join(' + ') || 'btw' }}</span>
+                <span>{{ t('product.inclTax', { label: tax.components.map(c => c.name).join(' + ') || t('product.tax') }) }}</span>
                 <span>{{ formatMoney(tax.gross, tax.currency) }}</span>
               </div>
             </div>
@@ -226,7 +226,7 @@ function addOneTime() {
               @click="addToCart"
               class="w-full bg-charcoal text-white font-mono font-medium py-3.5 rounded-xl hover:bg-primary transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {{ effOutOfStock ? 'Out of stock' : product.is_subscription ? 'Subscribe' : 'Add to cart' }}
+              {{ effOutOfStock ? t('product.outOfStock') : product.is_subscription ? t('product.subscribe') : t('product.addToCart') }}
             </button>
             <!-- One-time purchase option for subscriptions -->
             <button
@@ -234,7 +234,7 @@ function addOneTime() {
               @click="addOneTime"
               class="w-full border border-black/15 text-charcoal font-mono font-medium py-3 rounded-xl hover:border-black/40 transition-colors text-sm"
             >
-              Order once · {{ displayPrice }}
+              {{ t('product.orderOnce') }} · {{ displayPrice }}
             </button>
             <button
               v-if="hasProperties"
@@ -252,7 +252,7 @@ function addOneTime() {
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4">
                 <path fill-rule="evenodd" d="M8.22 3.22a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1-1.06 1.06L9 5.06V10a.75.75 0 0 1-1.5 0V5.06L6.03 6.53a.75.75 0 0 1-1.06-1.06l2.25-2.25ZM5.5 12.75a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/>
               </svg>
-              {{ inCompare ? 'Added to compare' : compareFull ? 'Compare full' : 'Add to compare' }}
+              {{ inCompare ? t('product.addedToCompare') : compareFull ? t('product.compareFull') : t('product.addToCompare') }}
             </button>
           </div>
         </div>
@@ -283,7 +283,7 @@ function addOneTime() {
 
           <!-- Variant selector -->
           <div v-if="hasVariants" class="border-t border-black/6 pt-6">
-            <p class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em] mb-3">Options</p>
+            <p class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em] mb-3">{{ t('product.options') }}</p>
             <div class="flex flex-wrap gap-2">
               <button
                 v-for="v in variants"
@@ -307,41 +307,41 @@ function addOneTime() {
 
           <!-- Subscription details block -->
           <div v-if="product.is_subscription && product.subscription_detail" class="bg-primary/5 border border-primary/15 rounded-2xl p-5">
-            <p class="font-mono text-xs font-semibold text-primary uppercase tracking-widest mb-4">Subscription details</p>
+            <p class="font-mono text-xs font-semibold text-primary uppercase tracking-widest mb-4">{{ t('product.details.title') }}</p>
             <dl class="grid grid-cols-2 gap-x-8 gap-y-3">
               <div class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Billing cycle</dt>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.billingCycle') }}</dt>
                 <dd class="font-mono text-sm text-charcoal">{{ intervalLabel }}</dd>
               </div>
               <div class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Auto-renew</dt>
-                <dd class="font-mono text-sm text-charcoal">{{ product.subscription_detail.auto_renew ? 'Yes' : 'No' }}</dd>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.autoRenew') }}</dt>
+                <dd class="font-mono text-sm text-charcoal">{{ product.subscription_detail.auto_renew ? t('product.details.yes') : t('product.details.no') }}</dd>
               </div>
               <div v-if="product.subscription_detail.trial_period_days > 0" class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Trial period</dt>
-                <dd class="font-mono text-sm text-charcoal">{{ product.subscription_detail.trial_period_days }} days</dd>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.trialPeriod') }}</dt>
+                <dd class="font-mono text-sm text-charcoal">{{ t('product.details.days', product.subscription_detail.trial_period_days) }}</dd>
               </div>
               <div v-if="product.subscription_detail.cancellation_notice_days > 0" class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Cancel notice</dt>
-                <dd class="font-mono text-sm text-charcoal">{{ product.subscription_detail.cancellation_notice_days }} days</dd>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.cancelNotice') }}</dt>
+                <dd class="font-mono text-sm text-charcoal">{{ t('product.details.days', product.subscription_detail.cancellation_notice_days) }}</dd>
               </div>
               <div class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">One-time order</dt>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.oneTimeOrder') }}</dt>
                 <dd class="font-mono text-sm" :class="product.subscription_detail.allow_one_time_purchase ? 'text-green-600' : 'text-gray-400'">
-                  {{ product.subscription_detail.allow_one_time_purchase ? 'Available' : 'Not available' }}
+                  {{ product.subscription_detail.allow_one_time_purchase ? t('product.details.available') : t('product.details.notAvailable') }}
                 </dd>
               </div>
               <div v-if="product.subscription_detail.max_subscribers" class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Max subscribers</dt>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.maxSubscribers') }}</dt>
                 <dd class="font-mono text-sm text-charcoal">{{ product.subscription_detail.max_subscribers }}</dd>
               </div>
               <div v-if="product.subscription_detail.minimum_commitment_cycles" class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Min. commitment</dt>
-                <dd class="font-mono text-sm text-charcoal">{{ product.subscription_detail.minimum_commitment_cycles }} cycles</dd>
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.minCommitment') }}</dt>
+                <dd class="font-mono text-sm text-charcoal">{{ t('product.details.cycles', product.subscription_detail.minimum_commitment_cycles) }}</dd>
               </div>
-              <div v-if="product.subscription_detail.renew_commitment_on_cycle" class="flex flex-col gap-0.5">
-                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">Commitment renews</dt>
-                <dd class="font-mono text-sm text-charcoal">Every {{ product.subscription_detail.renew_commitment_on_cycle }} cycles</dd>
+              <div v-if="product.subscription_detail.renew_commitment_on_cycle && product.subscription_detail.minimum_commitment_cycles" class="flex flex-col gap-0.5">
+                <dt class="font-mono text-[10px] font-semibold text-gray-400 uppercase tracking-[0.12em]">{{ t('product.details.commitmentRenews') }}</dt>
+                <dd class="font-mono text-sm text-charcoal">{{ t('product.details.everyCycles', product.subscription_detail.minimum_commitment_cycles) }}</dd>
               </div>
             </dl>
           </div>
@@ -362,8 +362,8 @@ function addOneTime() {
 
     <!-- Not found -->
     <div v-else class="max-w-7xl mx-auto px-6 py-24 text-center text-gray-400">
-      <p>Product not found.</p>
-      <RouterLink to="/products" class="text-sm text-primary hover:underline mt-2 inline-block">Back to products</RouterLink>
+      <p>{{ t('product.notFound') }}</p>
+      <RouterLink to="/products" class="text-sm text-primary hover:underline mt-2 inline-block">{{ t('product.back') }}</RouterLink>
     </div>
 
     <!-- ── Mobile sticky CTA ──────────────────────────────────────────────── -->
@@ -373,7 +373,7 @@ function addOneTime() {
           <span>{{ displayPrice ?? '–' }}</span>
           <span v-if="discount" class="text-xs font-normal text-gray-400 line-through">{{ discount.was }}</span>
         </p>
-        <p v-if="discount" class="font-mono text-[10px] font-semibold text-primary">−{{ discount.percentOff }}% off</p>
+        <p v-if="discount" class="font-mono text-[10px] font-semibold text-primary">−{{ discount.percentOff }}%</p>
         <p v-else-if="product.sku" class="font-mono text-xs text-gray-400">{{ product.sku }}</p>
       </div>
       <button
@@ -390,21 +390,21 @@ function addOneTime() {
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4">
           <path fill-rule="evenodd" d="M8.22 3.22a.75.75 0 0 1 1.06 0l2.25 2.25a.75.75 0 0 1-1.06 1.06L9 5.06V10a.75.75 0 0 1-1.5 0V5.06L6.03 6.53a.75.75 0 0 1-1.06-1.06l2.25-2.25ZM5.5 12.75a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 0 1.5h-3.5a.75.75 0 0 1-.75-.75Z" clip-rule="evenodd"/>
         </svg>
-        Compare
+        {{ t('compare.compare') }}
       </button>
       <button
         :disabled="effOutOfStock"
         @click="addToCart"
         class="flex-1 bg-charcoal text-white font-mono font-medium py-3 rounded-xl hover:bg-primary transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        {{ effOutOfStock ? 'Out of stock' : product.is_subscription ? 'Subscribe' : 'Add to cart' }}
+        {{ effOutOfStock ? t('product.outOfStock') : product.is_subscription ? t('product.subscribe') : t('product.addToCart') }}
       </button>
       <button
         v-if="product.is_subscription && product.subscription_detail?.allow_one_time_purchase && !effOutOfStock"
         @click="addOneTime"
         class="shrink-0 border border-black/15 font-mono font-medium py-3 px-4 rounded-xl hover:border-black/40 transition-colors text-xs"
       >
-        Once
+        {{ t('product.once') }}
       </button>
     </div>
 

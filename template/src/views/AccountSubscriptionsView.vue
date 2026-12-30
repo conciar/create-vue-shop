@@ -7,7 +7,7 @@ import { conciarApi } from '@/api/conciar'
 import { billingLabel as cycleSentence } from '@/utils/billing'
 import type { ConciarCustomerSubscription } from '@/api/conciar-types'
 
-const { t, te } = useI18n()
+const { t, te, locale } = useI18n()
 const router   = useRouter()
 const customer = useCustomerStore()
 
@@ -31,7 +31,7 @@ function billingLabel(detail: { billing_cycle_unit: string; billing_cycle_interv
 }
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })
+  return new Date(iso).toLocaleDateString(locale.value, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 const STATUS_STYLES: Record<string, string> = {

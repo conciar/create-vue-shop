@@ -21,6 +21,8 @@ jobs:
       - name: Verify template
         working-directory: template
         run: npm ci && npx vitest run && npm run build
+      - name: Verify the CLI
+        run: npm test
       - name: Publish to npm
         run: npm publish --access public
         env:

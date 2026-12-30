@@ -55,7 +55,7 @@ describe('AccountOrderDetailView', () => {
     expect(wrapper.findAll('.animate-pulse').length).toBeGreaterThan(0)
     await vi.waitFor(() => expect(wrapper.text()).toContain('ORD-1'))
     expect(wrapper.text()).toContain('Product A')
-    expect(wrapper.text()).toContain('Gratis') // free shipping line
+    expect(wrapper.text()).toContain('Free') // free shipping line
   })
 
   it('shows a non-free shipping amount when present', async () => {
@@ -79,8 +79,8 @@ describe('AccountOrderDetailView', () => {
     })
     vi.spyOn(conciarApi.customerOrders, 'get').mockResolvedValue(order)
     const { wrapper } = await mountAt()
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Bezorgadres'))
-    expect(wrapper.text()).not.toContain('Factuuradres') // same as shipping
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Delivery address'))
+    expect(wrapper.text()).not.toContain('Billing address') // same as shipping
 
     vi.restoreAllMocks()
     useCustomerStore().accessToken = 'tok'
@@ -90,7 +90,7 @@ describe('AccountOrderDetailView', () => {
     })
     vi.spyOn(conciarApi.customerOrders, 'get').mockResolvedValue(order2)
     const { wrapper: wrapper2 } = await mountAt()
-    await vi.waitFor(() => expect(wrapper2.text()).toContain('Factuuradres'))
+    await vi.waitFor(() => expect(wrapper2.text()).toContain('Billing address'))
     expect(wrapper2.text()).toContain('Netherlands')
     expect(wrapper2.text()).toContain('Belgium')
   })
@@ -124,7 +124,7 @@ describe('AccountOrderDetailView', () => {
     })
     vi.spyOn(conciarApi.customerOrders, 'get').mockResolvedValue(order)
     const { wrapper } = await mountAt()
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Terugbetaald'))
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Refunded'))
     expect(wrapper.text()).toContain('CN-1')
     expect(wrapper.text()).toContain('€ 10,00')
   })
@@ -132,7 +132,7 @@ describe('AccountOrderDetailView', () => {
   it('shows a not-found error for a non-401 failure', async () => {
     vi.spyOn(conciarApi.customerOrders, 'get').mockRejectedValue(new Error('boom'))
     const { wrapper } = await mountAt()
-    await vi.waitFor(() => expect(wrapper.text()).toContain('Bestelling niet gevonden'))
+    await vi.waitFor(() => expect(wrapper.text()).toContain('Order not found'))
   })
 
   it('logs out and redirects to /login on a 401', async () => {

@@ -22,6 +22,12 @@ export interface BillingCycle {
   billing_cycle_interval?: number
 }
 
+/** Pick the billing cycle out of an API `subscription_detail`. */
+export function toBillingCycle(detail?: BillingCycle | null): BillingCycle | undefined {
+  if (!detail) return undefined
+  return { billing_cycle_unit: detail.billing_cycle_unit, billing_cycle_interval: detail.billing_cycle_interval }
+}
+
 type Translate = (key: string, named?: Record<string, unknown>) => string
 type Exists = (key: string) => boolean
 
