@@ -3,7 +3,7 @@
 Versions follow [semantic versioning](https://semver.org). Shops you already
 scaffolded are yours and don't update by themselves; copy over what you need.
 
-## Unreleased
+## 1.0.0-rc.1 - 2026-12-30
 
 ### Security
 - The `/api` proxy forwards only the endpoints listed in `server-rules.mjs`.

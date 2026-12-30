@@ -1,6 +1,6 @@
 {
   "name": "@conciar/create-vue-shop",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "description": "Scaffold a Conciar-compatible headless storefront for Vue (Vue 3 + Vite + Tailwind + Pinia).",
   "type": "module",
   "bin": {
